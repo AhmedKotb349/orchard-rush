@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Orchard Rush — Catch the Falling Fruit</title>
+<meta name="author" content="Ahmed Kotb">
+<meta name="description" content="Orchard Rush — a cozy basket-catching arcade game by Ahmed Kotb.">
+
+<!-- Latin display/body fonts + an Arabic-supporting font for the language toggle -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     DESIGN TOKENS
+     Theme: "Orchard" — a wicker basket catching fruit in an
+     orchard, switchable between three moods (Night / Day / Sunset).
+     Base variables below are overridden per-mood on .game-shell.
+     ============================================================ */
+  :root{
+    --font-display: 'Baloo 2', system-ui, sans-serif;
+    --font-body:    'Nunito', system-ui, sans-serif;
+    --font-ar:      'Cairo', system-ui, sans-serif;
+
+    --wood:         #a3672f;
+    --wood-dark:    #6f4620;
+    --wood-weave:   #c17f3d;
+    --gold:         #ffcf56;
+    --gold-dark:    #e0a72e;
+    --heart:        #ff6b81;
+    --panel:        rgba(12, 10, 24, 0.68);
+    --panel-solid:  #191227;
+    --ink:          #f7efe0;
+    --ink-dim:      #cdc3de;
+    --danger:       #ff5d5d;
+    --ground-height: 62px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0; padding:0; height:100%;
+    font-family: var(--font-body);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body{
+    display:flex; align-items:center; justify-content:center;
+    min-height: 100dvh;
+    padding: 18px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
+    isolation: isolate;
+    background: var(--page-bg-a);
+    transition: background 0.7s ease;
+  }
+  body[lang="ar"]{ font-family: var(--font-ar); }
+
+  /* ---------- Mood-reactive full-page backdrop ---------- */
+  body[data-mood="night"]{
+    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(84,104,178,0.4), transparent 62%),
+                 linear-gradient(180deg, #0a0f28 0%, #171f4a 40%, #26305f 72%, #120c1f 100%);
+    --sparkle-opacity: 0.65;
+  }
+  body[data-mood="day"]{
+    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(255,246,201,0.65), transparent 62%),
+                 linear-gradient(180deg, #3f9fe0 0%, #7fc9f2 40%, #bfe6fb 72%, #eef8ff 100%);
+    --sparkle-opacity: 0;
+  }
+  body[data-mood="sunset"]{
+    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(255,163,97,0.5), transparent 62%),
+                 linear-gradient(180deg, #241049 0%, #7a3a68 40%, #c96a4b 72%, #6f3a24 100%);
+    --sparkle-opacity: 0.4;
+  }
+
+  /* Twinkling sky sparkles behind everything, dimmed in daylight */
+  body::before{
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(2px 2px at 12% 18%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 28% 8%, #fff, transparent),
+      radial-gradient(2px 2px at 45% 22%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 62% 6%, #fff, transparent),
+      radial-gradient(2px 2px at 78% 16%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 90% 10%, #fff, transparent),
+      radial-gradient(2px 2px at 8% 30%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 55% 32%, #fff, transparent);
+    opacity: var(--sparkle-opacity, 0.5);
+    animation: twinkle 5s ease-in-out infinite;
+    transition: opacity 0.7s ease;
+    pointer-events: none;
+    z-index: -2;
+  }
+  @keyframes twinkle{
+    0%, 100%{ opacity: var(--sparkle-opacity, 0.5); }
+    50%{ opacity: calc(var(--sparkle-opacity, 0.5) * 0.4); }
+  }
+
+  /* A soft, blurred orchard treeline framing the bottom of every screen —
+     ties the whole page back to the game's basket-and-orchard theme. */
+  body::after{
+    content: "🌳🌲🍃🌳🌲🍃🌳🌲🍃🌳🌲🍃🌳🌲🍃🌳🌲🍃🌳🌲🍃🌳🌲🍃";
+    position: fixed; left: -30px; right: -30px; bottom: -34px;
+    font-size: clamp(46px, 8vw, 74px);
+    line-height: 1; letter-spacing: 14px; white-space: nowrap;
+    text-align: center;
+    opacity: 0.22;
+    filter: blur(1.5px) saturate(0.85);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .page-wrap{ position: relative; z-index: 1; }
+
+  /* ============================================================
+     PAGE WRAP — lets the game shell and the surrounding control
+     panel sit side by side (or stack on narrow screens).
+     ============================================================ */
+  .page-wrap{
+    display:flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+    max-width: 1040px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* ============================================================
+     GAME SHELL — a fixed, framed card in the middle of the page.
+     The play area lives INSIDE this div, not the whole viewport.
+     ============================================================ */
+  .game-shell{
+    position: relative;
+    width: min(96vw, 560px);
+    height: min(94dvh, 860px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(30,20,60,0.28), 0 2px 0 rgba(255,255,255,0.6) inset;
+    background: #10091f;
+    flex-shrink: 0;
+  }
+
+  /* ============================================================
+     SIDE CONTROLS — brand, player, mood/language, pause/restart
+     and the session score list. Lives OUTSIDE the game shell so
+     the shell itself can stay focused on gameplay.
+     ============================================================ */
+  .side-controls{
+    width: min(96vw, 260px);
+    flex-shrink: 0;
+    background: var(--panel-solid);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 22px;
+    padding: 18px;
+    color: var(--ink);
+    display:flex; flex-direction:column; gap:14px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+    font-family: var(--font-body);
+    max-height: min(94dvh, 860px);
+    overflow-y: auto;
+  }
+  body[lang="ar"] .side-controls{ font-family: var(--font-ar); }
+
+  .side-controls .brand{
+    font-family: var(--font-display);
+    font-weight:700; font-size: 18px; color: var(--gold);
+    display:flex; align-items:center; gap:6px;
+  }
+  body[lang="ar"] .side-controls .brand{ font-family: var(--font-ar); }
+
+  .ctrl-group{ display:flex; flex-direction:column; gap:8px; }
+  .ctrl-label{
+    margin:0; font-weight:700; font-size:11px; text-transform:uppercase;
+    letter-spacing:0.5px; color: var(--ink-dim);
+  }
+  .ctrl-row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .ctrl-hint{ margin:0; font-size:10.5px; color: var(--ink-dim); font-weight:600; }
+
+  #playerNameDisplay{ font-weight:800; font-size:15px; color:#9fd6ff; margin:0; }
+  .change-link{
+    background:none; border:none; padding:0; margin:0;
+    font-family: var(--font-body); font-size:11.5px; font-weight:700;
+    color: var(--gold); text-decoration: underline; cursor:pointer;
+    align-self: flex-start;
+  }
+
+  .ctrl-btn{
+    font-family: var(--font-display);
+    font-weight:700; font-size:13.5px;
+    color: var(--ink);
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 9px 12px;
+    cursor:pointer;
+    flex: 1;
+    min-width: 90px;
+    text-align:center;
+    transition: background 0.12s ease, transform 0.08s ease;
+  }
+  body[lang="ar"] .ctrl-btn{ font-family: var(--font-ar); }
+  .ctrl-btn:hover{ background: rgba(255,255,255,0.18); }
+  .ctrl-btn:active{ transform: translateY(1px); }
+  .ctrl-btn:disabled{ opacity:0.4; cursor:not-allowed; }
+  .ctrl-btn.danger{ border-color: rgba(255,93,93,0.4); }
+
+  .scores-list{
+    list-style:none; margin:0; padding:0;
+    display:flex; flex-direction:column; gap:6px;
+    max-height: 220px; overflow-y:auto;
+  }
+  .scores-list li{
+    display:flex; align-items:center; justify-content:space-between;
+    background: rgba(255,255,255,0.06);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12.5px; font-weight:700;
+  }
+  .scores-list li.score-empty{
+    justify-content:center; color: var(--ink-dim); font-weight:600;
+  }
+  .scores-list .s-name{ color: var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width: 130px; }
+  .scores-list .s-score{ color: var(--gold); }
+
+  .side-credit{
+    margin:0; font-size:11px; color: var(--ink-dim); text-align:center;
+    padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .name-input{
+    font-family: var(--font-body);
+    font-size: 15px; font-weight:700;
+    width:100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: var(--ink);
+    margin-bottom: 12px;
+    text-align:center;
+  }
+  body[lang="ar"] .name-input{ font-family: var(--font-ar); }
+  .name-input::placeholder{ color: var(--ink-dim); }
+  .name-input:focus{ outline: 2px solid var(--gold); }
+
+  .name-actions{ display:flex; gap:8px; }
+  .name-actions .btn{ flex:1; }
+  .btn-ghost{
+    background: rgba(255,255,255,0.1);
+    color: var(--ink);
+    box-shadow: none;
+    border: 1px solid rgba(255,255,255,0.22);
+  }
+  .btn-ghost:active{ transform: translateY(2px); box-shadow:none; }
+
+  .pause-badge{
+    position:absolute; inset:0; z-index: 35;
+    display:flex; align-items:center; justify-content:center;
+    background: rgba(8,5,18,0.55);
+    pointer-events:none;
+  }
+  .pause-badge[hidden]{ display:none; }
+  .pause-badge span{
+    font-family: var(--font-display);
+    font-size: clamp(20px, 6vw, 28px);
+    font-weight:800; color: var(--ink);
+    background: rgba(0,0,0,0.4);
+    padding: 10px 22px;
+    border-radius: 999px;
+  }
+  body[lang="ar"] .pause-badge span{ font-family: var(--font-ar); }
+
+  @media (max-width: 560px){
+    .side-controls{ order: 2; }
+    .game-shell{ order: 1; }
+  }
+
+  /* ---------- MOOD THEMES (color tokens only — layout unaffected) --------- */
+  .game-shell[data-mood="night"]{
+    --sky-top:#0b1130; --sky-mid:#1c2b63; --sky-horizon:#5468b2;
+    --ground-dark:#1c3a22; --ground-mid:#2e5c34; --ground-light:#437a45;
+    --celestial:#fdf3cf; --celestial-glow: rgba(253,243,207,0.35);
+    --firefly-opacity: 1;
+  }
+  .game-shell[data-mood="day"]{
+    --sky-top:#3f9fe0; --sky-mid:#8fd4ff; --sky-horizon:#eef8ff;
+    --ground-dark:#2c6a2e; --ground-mid:#4f9d3f; --ground-light:#78c95a;
+    --celestial:#fff6c9; --celestial-glow: rgba(255,214,110,0.55);
+    --firefly-opacity: 0.12;
+  }
+  .game-shell[data-mood="sunset"]{
+    --sky-top:#2c1152; --sky-mid:#8a3d72; --sky-horizon:#ff9a62;
+    --ground-dark:#3a2a1a; --ground-mid:#6b4a2a; --ground-light:#a1793f;
+    --celestial:#ffe3ad; --celestial-glow: rgba(255,163,97,0.5);
+    --firefly-opacity: 0.55;
+  }
+
+  /* ============================================================
+     TOP BAR — brand, mood/language controls, and the stat pills
+     ============================================================ */
+  .topbar{
+    z-index: 30;
+    background: linear-gradient(180deg, rgba(6,4,16,0.92), rgba(6,4,16,0.6));
+    padding: 10px 14px 8px;
+    font-family: var(--font-display);
+  }
+  body[lang="ar"] .topbar{ font-family: var(--font-ar); }
+
+  .topbar-row1{
+    display:flex; align-items:center; justify-content: flex-start;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:6px;
+    font-weight:700; font-size: clamp(13px, 3.6vw, 16px);
+    color: var(--gold);
+    white-space: nowrap; overflow:hidden; text-overflow: ellipsis;
+  }
+  .brand .basket-icon{ font-size: 1.15em; filter: drop-shadow(0 0 6px rgba(255,207,86,0.5)); flex-shrink:0; }
+
+  /* Mood + language controls now live in .side-controls (outside the
+     shell) but keep the same class names so the JS/theme logic is
+     unchanged. */
+  .mood-dots{ display:flex; gap:7px; }
+  .mood-dot{
+    width:22px; height:22px; border-radius:50%;
+    border: 2px solid rgba(255,255,255,0.25);
+    cursor:pointer; padding:0;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .mood-dot:hover{ transform: scale(1.12); }
+  .mood-dot.active{ border-color:#fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+  .mood-dot[data-mood="night"]{ background: linear-gradient(135deg,#1c2b63,#5468b2); }
+  .mood-dot[data-mood="day"]{ background: linear-gradient(135deg,#3f9fe0,#eef8ff); }
+  .mood-dot[data-mood="sunset"]{ background: linear-gradient(135deg,#8a3d72,#ff9a62); }
+
+  .lang-btn{
+    font-family: var(--font-body);
+    font-weight:700; font-size:12.5px;
+    color: var(--ink);
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 7px 12px;
+    cursor:pointer;
+    width: 100%;
+  }
+  .lang-btn:hover{ background: rgba(255,255,255,0.2); }
+
+  .stats{ display:flex; gap:6px; flex-wrap: wrap; }
+  .stat-pill{
+    flex:1; min-width: 62px;
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 5px 8px;
+    text-align:center;
+    font-weight: 700;
+    font-size: clamp(11px, 2.8vw, 13.5px);
+  }
+  .stat-pill .label{
+    display:block; color: var(--ink-dim); font-weight:700;
+    font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.4px;
+    margin-bottom: 1px;
+  }
+  #scoreValue{ color: var(--gold); }
+  #levelValue{ color: #9fd6ff; }
+  #timeValue{ color: #b7f0c0; font-variant-numeric: tabular-nums; }
+  .hearts{ display:flex; gap:2px; justify-content:center; font-size: 13px; }
+  .hearts span.empty{ opacity: 0.28; filter:none; }
+
+  /* ============================================================
+     PLAY AREA — sky, ground, basket, falling objects
+     ============================================================ */
+  .game-area{
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    touch-action: none;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 8%, var(--celestial-glow), transparent 60%),
+      linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-horizon) 100%);
+  }
+
+  .moon{
+    position:absolute; top: 6%; right: 10%;
+    width: clamp(34px,9vw,54px); height: clamp(34px,9vw,54px);
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 35%, #fffdf3, var(--celestial));
+    box-shadow: 0 0 34px 8px var(--celestial-glow);
+    pointer-events:none;
+  }
+
+  .hills{
+    position:absolute; left:0; right:0; bottom: var(--ground-height);
+    height: 16%;
+    background: linear-gradient(180deg, transparent, rgba(10,6,20,0.35));
+    pointer-events:none;
+  }
+
+  .firefly{
+    position:absolute; width:5px; height:5px; border-radius:50%;
+    background: var(--gold);
+    box-shadow: 0 0 6px 2px rgba(255,207,86,0.8);
+    animation: drift 6s ease-in-out infinite;
+    pointer-events:none;
+    opacity: var(--firefly-opacity);
+    transition: opacity 0.3s ease;
+  }
+  @keyframes drift{
+    0%,100%{ transform: translate(0,0); }
+    50%{ transform: translate(12px,-18px); }
+  }
+
+  .ground{
+    position:absolute; left:0; right:0; bottom:0; height: var(--ground-height);
+    background: repeating-linear-gradient(90deg, var(--ground-light) 0 16px, var(--ground-mid) 16px 32px);
+    border-top: 3px solid var(--ground-dark);
+    box-shadow: 0 -6px 16px rgba(0,0,0,0.3) inset;
+  }
+
+  /* ---------- Basket: signature element, pure CSS wicker weave --------- */
+  .basket{
+    position:absolute;
+    bottom: calc(var(--ground-height) - 14px);
+    left:0;
+    width: 82px;
+    height: 48px;
+    will-change: transform;
+  }
+  .basket-body{
+    position:absolute; inset:0;
+    border-radius: 8px 8px 20px 20px / 8px 8px 30px 30px;
+    background:
+      repeating-linear-gradient(115deg, var(--wood-weave) 0 6px, var(--wood) 6px 12px),
+      repeating-linear-gradient(65deg, rgba(0,0,0,0.12) 0 6px, transparent 6px 12px);
+    border: 3px solid var(--wood-dark);
+    box-shadow: 0 6px 10px rgba(0,0,0,0.35), inset 0 -5px 8px rgba(0,0,0,0.22);
+  }
+  .basket-rim{
+    position:absolute; top:-6px; left:-4px; right:-4px; height:12px;
+    background: var(--wood-dark);
+    border-radius: 7px;
+  }
+  .basket.catch-bounce{ animation: catchBounce 0.28s ease; }
+  @keyframes catchBounce{
+    0%{ transform: translate3d(var(--bx,0),0,0) scaleY(1); }
+    35%{ transform: translate3d(var(--bx,0),0,0) scaleY(0.72) scaleX(1.12); }
+    100%{ transform: translate3d(var(--bx,0),0,0) scaleY(1); }
+  }
+
+  .falling-obj{
+    position:absolute; top:0; left:0;
+    font-size: 30px; line-height:1;
+    user-select:none; pointer-events:none;
+    will-change: transform;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,0.35));
+  }
+  .falling-obj.bonus-star{ filter: drop-shadow(0 0 10px rgba(255,207,86,0.85)); }
+  .falling-obj.bonus-heart{ filter: drop-shadow(0 0 8px rgba(255,107,129,0.8)); }
+  .falling-obj.bomb{ filter: drop-shadow(0 0 8px rgba(255,80,80,0.5)); }
+
+  .float-text{
+    position:absolute; top:0; left:0;
+    font-family: var(--font-display);
+    font-weight: 800; font-size: 18px;
+    pointer-events:none;
+    animation: floatUp 0.7s ease-out forwards;
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0); opacity:1; }
+    100%{ transform: translateY(-40px); opacity:0; }
+  }
+
+  .burst{
+    position:absolute; top:0; left:0; width:6px; height:6px; border-radius:50%;
+    pointer-events:none;
+    animation: burstOut 0.5s ease-out forwards;
+  }
+  @keyframes burstOut{ to{ transform: translate(var(--dx), var(--dy)) scale(0); opacity:0; } }
+
+  .game-area.shake{ animation: shake 0.32s ease; }
+  @keyframes shake{
+    0%,100%{ transform: translateX(0); }
+    20%{ transform: translateX(-7px); }
+    40%{ transform: translateX(6px); }
+    60%{ transform: translateX(-4px); }
+    80%{ transform: translateX(3px); }
+  }
+
+  /* ============================================================
+     OVERLAY SCREENS (start / game over)
+     ============================================================ */
+  .overlay{
+    position:absolute; inset:0; z-index: 40;
+    display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(ellipse at 50% 40%, rgba(58,37,101,0.5), rgba(8,5,18,0.88));
+    backdrop-filter: blur(2px);
+    padding: 16px;
+  }
+  .overlay[hidden]{ display:none; }
+
+  .panel{
+    background: var(--panel-solid);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 24px 22px;
+    max-width: 360px; width: 100%;
+    text-align:center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .panel h1{
+    font-family: var(--font-display);
+    font-size: clamp(20px, 6vw, 26px);
+    margin: 0 0 6px;
+    color: var(--gold);
+  }
+  body[lang="ar"] .panel h1{ font-family: var(--font-ar); }
+  .panel .sub{ color: var(--ink-dim); margin: 0 0 14px; font-weight:600; font-size:13px; }
+
+  .legend{
+    list-style:none; margin: 0 0 16px; padding:0;
+    display:grid; grid-template-columns: 1fr 1fr; gap: 7px 10px;
+    text-align: start; font-size: 12.5px; font-weight:600;
+  }
+  .legend li{ display:flex; align-items:center; gap:6px; }
+  .legend span.ic{ font-size:16px; }
+
+  .controls-hint{ font-size: 12px; color: var(--ink-dim); margin-bottom: 16px; line-height:1.5; }
+
+  .btn{
+    font-family: var(--font-display);
+    font-weight: 700; font-size: 16px; letter-spacing: 0.3px;
+    color: #241205;
+    background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+    border: none; border-radius: 14px;
+    padding: 12px 26px; cursor: pointer;
+    box-shadow: 0 6px 0 #a97a1c, 0 10px 16px rgba(0,0,0,0.3);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  body[lang="ar"] .btn{ font-family: var(--font-ar); }
+  .btn:active{ transform: translateY(4px); box-shadow: 0 2px 0 #a97a1c, 0 4px 10px rgba(0,0,0,0.3); }
+  .btn:focus-visible{ outline: 3px solid #fff; outline-offset: 3px; }
+
+  .final-score{ font-family: var(--font-display); font-size: 38px; color: var(--gold); margin: 2px 0 0; }
+  .final-score-label{ font-size:12px; color: var(--ink-dim); font-weight:700; letter-spacing:0.5px; text-transform:uppercase; }
+  .high-score-note{ font-size: 13px; color:#b7f0c0; font-weight:700; margin: 6px 0 18px; min-height: 18px; }
+
+  @media (prefers-reduced-motion: reduce){
+    .firefly{ animation: none; }
+    .game-area.shake{ animation: none; }
+    .basket.catch-bounce{ animation: none; }
+  }
+</style>
+</head>
+<body data-mood="night">
+
+<div class="page-wrap">
+
+<div class="game-shell" id="gameShell" data-mood="night">
+
+  <!-- =========================================================
+       TOP BAR: brand + score/lives HUD (mood/language/pause/
+       restart controls now live in the side panel)
+       ========================================================= -->
+  <div class="topbar">
+    <div class="topbar-row1">
+      <div class="brand"><span class="basket-icon">🧺</span><span data-i18n="brand"></span></div>
+    </div>
+    <div class="stats">
+      <div class="stat-pill"><span class="label" data-i18n="labelScore"></span><span id="scoreValue">0</span></div>
+      <div class="stat-pill"><span class="label" data-i18n="labelLevel"></span><span id="levelValue">1</span></div>
+      <div class="stat-pill"><span class="label" data-i18n="labelTime"></span><span id="timeValue">0:00</span></div>
+      <div class="stat-pill"><span class="label" data-i18n="labelLives"></span><span class="hearts" id="heartsDisplay"></span></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PLAY AREA: sky, ground, basket and falling objects
+       ========================================================= -->
+  <div class="game-area" id="gameArea">
+    <div class="moon"></div>
+    <div class="hills"></div>
+    <div class="ground"></div>
+
+    <div class="basket" id="basket">
+      <div class="basket-rim"></div>
+      <div class="basket-body"></div>
+    </div>
+
+    <div class="pause-badge" id="pauseBadge" hidden><span data-i18n="pausedLabel"></span></div>
+
+    <!-- NAME / GUEST SCREEN (shown once per browser session) -->
+    <div class="overlay" id="nameScreen">
+      <div class="panel">
+        <h1 data-i18n="nameTitle"></h1>
+        <p class="sub" data-i18n="nameSub"></p>
+        <input type="text" id="nameInput" class="name-input" maxlength="18" data-i18n-placeholder="namePlaceholder">
+        <div class="name-actions">
+          <button class="btn" id="nameSubmitBtn" data-i18n="playBtn"></button>
+          <button class="btn btn-ghost" id="guestBtn" data-i18n="guestBtn"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- START SCREEN -->
+    <div class="overlay" id="startScreen" hidden>
+      <div class="panel">
+        <h1 data-i18n="title"></h1>
+        <p class="sub" data-i18n="subtitle"></p>
+        <ul class="legend">
+          <li><span class="ic">🍎🍊</span><span data-i18n="legend1"></span></li>
+          <li><span class="ic">🍇🍓</span><span data-i18n="legend2"></span></li>
+          <li><span class="ic">⭐</span><span data-i18n="legend3"></span></li>
+          <li><span class="ic">❤️</span><span data-i18n="legend4"></span></li>
+          <li><span class="ic">💣</span><span data-i18n="legend5"></span></li>
+          <li><span class="ic">⏳</span><span data-i18n="legend6"></span></li>
+        </ul>
+        <p class="controls-hint" data-i18n="controlsHint"></p>
+        <button class="btn" id="startBtn" data-i18n="start"></button>
+      </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div class="overlay" id="gameOverScreen" hidden>
+      <div class="panel">
+        <h1 data-i18n="gameOver"></h1>
+        <p class="final-score-label" data-i18n="finalScoreLabel"></p>
+        <p class="final-score" id="finalScore">0</p>
+        <p class="high-score-note" id="highScoreNote"></p>
+        <button class="btn" id="restartBtn" data-i18n="restart"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     SIDE CONTROLS: lives in the rest of the screen, next to
+     the game shell — player, mood, language, pause/restart,
+     and this session's scoreboard.
+     ========================================================= -->
+<aside class="side-controls" id="sideControls">
+  <div class="brand"><span class="basket-icon">🧺</span><span data-i18n="brand"></span></div>
+
+  <div class="ctrl-group">
+    <p class="ctrl-label" data-i18n="playerLabel"></p>
+    <p id="playerNameDisplay">—</p>
+    <button class="change-link" id="changeNameBtn" data-i18n="changeName"></button>
+  </div>
+
+  <div class="ctrl-group">
+    <p class="ctrl-label" data-i18n="moodLabel"></p>
+    <div class="mood-dots" role="group" aria-label="Mood">
+      <button class="mood-dot active" data-mood="night" title="Night" aria-label="Night mood"></button>
+      <button class="mood-dot" data-mood="day" title="Day" aria-label="Day mood"></button>
+      <button class="mood-dot" data-mood="sunset" title="Sunset" aria-label="Sunset mood"></button>
+    </div>
+  </div>
+
+  <div class="ctrl-group">
+    <p class="ctrl-label" data-i18n="langLabel"></p>
+    <button class="lang-btn" id="langBtn">العربية</button>
+  </div>
+
+  <div class="ctrl-group">
+    <p class="ctrl-label" data-i18n="gameControlsLabel"></p>
+    <div class="ctrl-row">
+      <button class="ctrl-btn" id="pauseBtn" data-i18n="pause" disabled></button>
+      <button class="ctrl-btn danger" id="restartSideBtn" data-i18n="restart" disabled></button>
+    </div>
+    <p class="ctrl-hint" data-i18n="pauseHint"></p>
+  </div>
+
+  <div class="ctrl-group">
+    <p class="ctrl-label" data-i18n="scoresLabel"></p>
+    <ol class="scores-list" id="scoresList"></ol>
+  </div>
+
+  <p class="side-credit" data-i18n="credit"></p>
+</aside>
+
+</div>
+
+<script>
+/* =====================================================================
+   CATCH THE FALLING OBJECTS — game logic
+   Structure:
+     1. DOM references & constants
+     2. Translations (EN / AR) + language toggle
+     3. Mood (theme) toggle
+     4. Object type definitions + weighted pick
+     5. Mutable game state
+     6. Input handling (keyboard + mouse/touch)
+     7. Spawning falling objects
+     8. Main loop — movement, collisions, difficulty
+     9. Effects (floating text, particle bursts, screen shake)
+     10. Game lifecycle (start / game over / restart)
+   ===================================================================== */
+(() => {
+  'use strict';
+
+  /* ---------------------------------------------------------------
+     1. DOM REFERENCES & CONSTANTS
+     --------------------------------------------------------------- */
+  const gameShell      = document.getElementById('gameShell');
+  const gameArea        = document.getElementById('gameArea');
+  const basketEl        = document.getElementById('basket');
+  const scoreValueEl    = document.getElementById('scoreValue');
+  const levelValueEl    = document.getElementById('levelValue');
+  const timeValueEl     = document.getElementById('timeValue');
+  const heartsEl        = document.getElementById('heartsDisplay');
+  const startScreen     = document.getElementById('startScreen');
+  const gameOverScreen  = document.getElementById('gameOverScreen');
+  const finalScoreEl    = document.getElementById('finalScore');
+  const highScoreNoteEl = document.getElementById('highScoreNote');
+  const startBtn        = document.getElementById('startBtn');
+  const restartBtn      = document.getElementById('restartBtn');
+  const langBtn         = document.getElementById('langBtn');
+  const moodDots        = document.querySelectorAll('.mood-dot');
+
+  const nameScreen       = document.getElementById('nameScreen');
+  const nameInput        = document.getElementById('nameInput');
+  const nameSubmitBtn    = document.getElementById('nameSubmitBtn');
+  const guestBtn         = document.getElementById('guestBtn');
+  const playerNameDisplay= document.getElementById('playerNameDisplay');
+  const changeNameBtn    = document.getElementById('changeNameBtn');
+  const pauseBtn         = document.getElementById('pauseBtn');
+  const restartSideBtn   = document.getElementById('restartSideBtn');
+  const pauseBadge       = document.getElementById('pauseBadge');
+  const scoresListEl     = document.getElementById('scoresList');
+
+  const GROUND_HEIGHT   = 62;
+  const BASKET_WIDTH    = 82;
+  const BASKET_HEIGHT   = 48;
+  const OBJECT_SIZE     = 30;
+  const MAX_LIVES       = 5;
+  const START_LIVES     = 3;
+  const KEYBOARD_SPEED  = 480;
+
+  /* ---------------------------------------------------------------
+     2. TRANSLATIONS
+     --------------------------------------------------------------- */
+  const translations = {
+    en: {
+      brand: "Orchard Rush",
+      title: "Orchard Rush",
+      subtitle: "Fill your basket before the orchard runs out of light.",
+      legend1: "+1 point", legend2: "+2 points", legend3: "+5 bonus points",
+      legend4: "+1 extra life", legend5: "Catch it → lose a life", legend6: "Speed rises over time",
+      controlsHint: "Move the basket with ← → arrow keys, or move your mouse / finger over the play area. Press Space or P to pause. Miss a fruit and it costs a life. Survive as long as you can!",
+      start: "Start Game",
+      gameOver: "Game Over",
+      finalScoreLabel: "Final Score",
+      restart: "Play Again",
+      labelScore: "Score", labelLevel: "Level", labelTime: "Time", labelLives: "Lives",
+      newHighScore: "🏆 New high score!",
+      bestSession: "Best this session: ",
+      nameTitle: "Who's playing?",
+      nameSub: "Enter your name, or jump in as a guest.",
+      namePlaceholder: "Your name",
+      playBtn: "Play",
+      guestBtn: "Continue as Guest",
+      playerLabel: "Player",
+      changeName: "Change",
+      moodLabel: "Mood",
+      langLabel: "Language",
+      gameControlsLabel: "Game controls",
+      pauseHint: "Tip: Space or P also pauses/resumes.",
+      pause: "Pause",
+      resume: "Resume",
+      pausedLabel: "⏸ Paused",
+      scoresLabel: "Session scores",
+      noScores: "No games played yet.",
+      credit: "Made with 🧺 by Ahmed Kotb",
+    },
+    ar: {
+      brand: "سباق البستان",
+      title: "سباق البستان",
+      subtitle: "املأ سلتك قبل أن يخفت ضوء البستان.",
+      legend1: "+١ نقطة", legend2: "+٢ نقطة", legend3: "+٥ نقاط إضافية",
+      legend4: "+١ حياة إضافية", legend5: "أمسِكه فتخسر حياة", legend6: "السرعة تزيد مع الوقت",
+      controlsHint: "حرّك السلة بمفتاحي ← → أو بتحريك الماوس / إصبعك فوق منطقة اللعب. اضغط مفتاح المسافة أو P للإيقاف المؤقت. إفلات الثمرة يكلفك حياة. اصمد لأطول وقت ممكن!",
+      start: "ابدأ اللعبة",
+      gameOver: "انتهت اللعبة",
+      finalScoreLabel: "النتيجة النهائية",
+      restart: "العب مرة أخرى",
+      labelScore: "النقاط", labelLevel: "المستوى", labelTime: "الوقت", labelLives: "الأرواح",
+      newHighScore: "🏆 رقم قياسي جديد!",
+      bestSession: "أفضل نتيجة في الجلسة: ",
+      nameTitle: "من يلعب؟",
+      nameSub: "أدخل اسمك، أو ادخل كضيف.",
+      namePlaceholder: "اسمك",
+      playBtn: "العب",
+      guestBtn: "الدخول كضيف",
+      playerLabel: "اللاعب",
+      changeName: "تغيير",
+      moodLabel: "الأجواء",
+      langLabel: "اللغة",
+      gameControlsLabel: "أدوات التحكم",
+      pauseHint: "نصيحة: مفتاح المسافة أو P يوقف اللعبة ويستأنفها أيضاً.",
+      pause: "إيقاف مؤقت",
+      resume: "استئناف",
+      pausedLabel: "⏸ متوقف مؤقتاً",
+      scoresLabel: "نتائج الجلسة",
+      noScores: "لا توجد ألعاب بعد.",
+      credit: "صُنعت بـ 🧺 بواسطة أحمد كتب",
+    }
+  };
+
+  let currentLang = 'en';
+  let lastFinalScore = 0;
+  let lastWasHighScore = false;
+
+  function applyLanguage(lang){
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.body.setAttribute('lang', lang);
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      const dict = translations[lang];
+      if (dict && dict[key] !== undefined) el.textContent = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      const dict = translations[lang];
+      if (dict && dict[key] !== undefined) el.placeholder = dict[key];
+    });
+
+    langBtn.textContent = lang === 'en' ? 'العربية' : 'EN';
+    pauseBtn.textContent = (state && state.paused) ? translations[lang].resume : translations[lang].pause;
+    renderScores();
+    renderGameOverNote();
+  }
+
+  langBtn.addEventListener('click', () => applyLanguage(currentLang === 'en' ? 'ar' : 'en'));
+
+  /* ---------------------------------------------------------------
+     3. MOOD (THEME) TOGGLE
+     --------------------------------------------------------------- */
+  function applyMood(mood){
+    gameShell.setAttribute('data-mood', mood);
+    document.body.setAttribute('data-mood', mood);
+    moodDots.forEach(btn => btn.classList.toggle('active', btn.dataset.mood === mood));
+  }
+  moodDots.forEach(btn => btn.addEventListener('click', () => applyMood(btn.dataset.mood)));
+
+  /* ---------------------------------------------------------------
+     4. OBJECT TYPES — weighted random selection
+     --------------------------------------------------------------- */
+  const OBJECT_TYPES = [
+    { emoji: '🍎', points: 1, weight: 26, className: '' },
+    { emoji: '🍊', points: 1, weight: 22, className: '' },
+    { emoji: '🍇', points: 2, weight: 18, className: '' },
+    { emoji: '🍓', points: 2, weight: 14, className: '' },
+    { emoji: '⭐', points: 5, weight: 7,  className: 'bonus-star', effect: 'points' },
+    { emoji: '❤️', points: 0, weight: 4,  className: 'bonus-heart', effect: 'life' },
+    { emoji: '💣', points: 0, weight: 12, className: 'bomb', effect: 'bomb' },
+  ];
+  const TOTAL_WEIGHT = OBJECT_TYPES.reduce((sum, t) => sum + t.weight, 0);
+
+  function pickObjectType(){
+    let r = Math.random() * TOTAL_WEIGHT;
+    for (const type of OBJECT_TYPES){
+      if (r < type.weight) return type;
+      r -= type.weight;
+    }
+    return OBJECT_TYPES[0];
+  }
+
+  /* ---------------------------------------------------------------
+     5. MUTABLE GAME STATE
+     --------------------------------------------------------------- */
+  let state = null;
+  let highScore = 0;
+  let lastFrameTime = 0;
+  let rafId = null;
+  let spawnTimeoutId = null;
+
+  function freshState(){
+    return {
+      running: false,
+      paused: false,
+      score: 0,
+      lives: START_LIVES,
+      elapsed: 0,
+      basketX: 0,
+      controlMode: 'keyboard',
+      mouseX: null,
+      keysDown: { left: false, right: false },
+      objects: [],
+      areaW: 0,
+      areaH: 0,
+    };
+  }
+
+  /* ---------------------------------------------------------------
+     6. INPUT HANDLING
+     --------------------------------------------------------------- */
+  // Space or P toggles pause/resume — works even while paused, so it
+  // doubles as the keyboard resume key too.
+  window.addEventListener('keydown', (e) => {
+    if (!state || !state.running) return;
+    if (e.code === 'Space' || e.code === 'KeyP'){
+      e.preventDefault();
+      togglePause();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!state || !state.running || state.paused) return;
+    if (e.code === 'ArrowLeft')  { state.keysDown.left = true;  state.controlMode = 'keyboard'; e.preventDefault(); }
+    if (e.code === 'ArrowRight') { state.keysDown.right = true; state.controlMode = 'keyboard'; e.preventDefault(); }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (!state) return;
+    if (e.code === 'ArrowLeft')  state.keysDown.left = false;
+    if (e.code === 'ArrowRight') state.keysDown.right = false;
+  });
+
+  function pointerMove(clientX){
+    if (!state || !state.running || state.paused) return;
+    const rect = gameArea.getBoundingClientRect();
+    state.mouseX = clientX - rect.left;
+    state.controlMode = 'pointer';
+  }
+  gameArea.addEventListener('mousemove', (e) => pointerMove(e.clientX));
+  gameArea.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches.length){ pointerMove(e.touches[0].clientX); e.preventDefault(); }
+  }, { passive: false });
+
+  /* ---------------------------------------------------------------
+     7. SPAWNING FALLING OBJECTS
+     --------------------------------------------------------------- */
+  function spawnObject(){
+    if (!state || !state.running) return;
+
+    const type = pickObjectType();
+    const el = document.createElement('div');
+    el.className = 'falling-obj' + (type.className ? ' ' + type.className : '');
+    el.textContent = type.emoji;
+    gameArea.appendChild(el);
+
+    const maxX = Math.max(0, state.areaW - OBJECT_SIZE);
+    state.objects.push({ el, x: Math.random() * maxX, y: -OBJECT_SIZE, size: OBJECT_SIZE, type, caught: false });
+
+    spawnTimeoutId = setTimeout(spawnObject, currentSpawnInterval());
+  }
+
+  // Gentler ramp so the opening seconds are easy to read and react to.
+  function currentSpawnInterval(){ return Math.max(500, 1500 - state.elapsed * 9); }
+  function currentFallSpeed(){ return Math.min(300, 80 + state.elapsed * 3.5); }
+
+  /* ---------------------------------------------------------------
+     8. MAIN LOOP
+     --------------------------------------------------------------- */
+  function loop(now){
+    if (!state || !state.running) return;
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+    state.elapsed += dt;
+
+    updateBasketPosition(dt);
+    updateFallingObjects(dt);
+    updateHUD();
+
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function updateBasketPosition(dt){
+    const maxX = state.areaW - BASKET_WIDTH;
+    if (state.controlMode === 'pointer' && state.mouseX !== null){
+      state.basketX = state.mouseX - BASKET_WIDTH / 2;
+    } else {
+      let vx = 0;
+      if (state.keysDown.left)  vx -= KEYBOARD_SPEED;
+      if (state.keysDown.right) vx += KEYBOARD_SPEED;
+      state.basketX += vx * dt;
+    }
+    state.basketX = Math.max(0, Math.min(maxX, state.basketX));
+    basketEl.style.setProperty('--bx', state.basketX + 'px');
+    basketEl.style.transform = `translate3d(${state.basketX}px,0,0)`;
+  }
+
+  function updateFallingObjects(dt){
+    const fallSpeed = currentFallSpeed();
+    const basketTop = state.areaH - GROUND_HEIGHT - (BASKET_HEIGHT - 14) + 10;
+    const basketLeft = state.basketX;
+    const basketRight = state.basketX + BASKET_WIDTH;
+    const groundLevel = state.areaH - GROUND_HEIGHT;
+
+    for (let i = state.objects.length - 1; i >= 0; i--){
+      const obj = state.objects[i];
+      obj.y += fallSpeed * dt;
+      obj.el.style.transform = `translate3d(${obj.x}px, ${obj.y}px, 0)`;
+
+      const objBottom = obj.y + obj.size;
+      const objCenterX = obj.x + obj.size / 2;
+
+      if (!obj.caught && objBottom >= basketTop && objBottom <= groundLevel + 20){
+        if (objCenterX >= basketLeft && objCenterX <= basketRight){
+          handleCatch(obj);
+          removeObject(i);
+          continue;
+        }
+      }
+      if (objBottom >= groundLevel){
+        handleMiss(obj);
+        removeObject(i);
+      }
+    }
+  }
+
+  function removeObject(index){
+    state.objects[index].el.remove();
+    state.objects.splice(index, 1);
+  }
+
+  /* ---------------------------------------------------------------
+     9. EFFECTS
+     --------------------------------------------------------------- */
+  function handleCatch(obj){
+    const effect = obj.type.effect;
+    if (effect === 'bomb'){
+      loseLife();
+      spawnFloatText(obj.x, obj.y, '−1', 'var(--danger)');
+      spawnBurst(obj.x + obj.size / 2, obj.y + obj.size / 2, 'var(--danger)');
+    } else if (effect === 'life'){
+      state.lives = Math.min(MAX_LIVES, state.lives + 1);
+      spawnFloatText(obj.x, obj.y, '+1', 'var(--heart)');
+      spawnBurst(obj.x + obj.size / 2, obj.y + obj.size / 2, 'var(--heart)');
+    } else {
+      state.score += obj.type.points;
+      spawnFloatText(obj.x, obj.y, '+' + obj.type.points, 'var(--gold)');
+      spawnBurst(obj.x + obj.size / 2, obj.y + obj.size / 2, 'var(--gold)');
+    }
+    basketEl.classList.remove('catch-bounce');
+    void basketEl.offsetWidth;
+    basketEl.classList.add('catch-bounce');
+  }
+
+  function handleMiss(obj){
+    if (obj.type.effect === 'bomb') return; // safe to miss
+    loseLife();
+  }
+
+  function loseLife(){
+    state.lives -= 1;
+    gameArea.classList.remove('shake');
+    void gameArea.offsetWidth;
+    gameArea.classList.add('shake');
+    if (state.lives <= 0) endGame();
+  }
+
+  function spawnFloatText(x, y, text, color){
+    const el = document.createElement('div');
+    el.className = 'float-text';
+    el.textContent = text;
+    el.style.color = color;
+    el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    gameArea.appendChild(el);
+    setTimeout(() => el.remove(), 720);
+  }
+
+  function spawnBurst(x, y, color){
+    for (let i = 0; i < 8; i++){
+      const p = document.createElement('div');
+      p.className = 'burst';
+      p.style.background = color;
+      const angle = (Math.PI * 2 * i) / 8;
+      const dist = 20 + Math.random() * 12;
+      p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      p.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      gameArea.appendChild(p);
+      setTimeout(() => p.remove(), 520);
+    }
+  }
+
+  function updateHUD(){
+    scoreValueEl.textContent = state.score;
+    levelValueEl.textContent = 1 + Math.floor(state.elapsed / 10);
+    const mins = Math.floor(state.elapsed / 60);
+    const secs = Math.floor(state.elapsed % 60);
+    timeValueEl.textContent = mins + ':' + String(secs).padStart(2, '0');
+
+    let hearts = '';
+    for (let i = 0; i < MAX_LIVES; i++){
+      hearts += i < state.lives ? '<span>❤️</span>' : '<span class="empty">🤍</span>';
+    }
+    heartsEl.innerHTML = hearts;
+  }
+
+  /* ---------------------------------------------------------------
+     10. GAME LIFECYCLE
+     --------------------------------------------------------------- */
+  function measureArea(){
+    const rect = gameArea.getBoundingClientRect();
+    if (state){ state.areaW = rect.width; state.areaH = rect.height; }
+  }
+
+  function clearFallingObjects(){
+    document.querySelectorAll('.falling-obj, .float-text, .burst').forEach(el => el.remove());
+  }
+
+  function startGame(){
+    clearFallingObjects();
+    state = freshState();
+    measureArea();
+    state.basketX = (state.areaW - BASKET_WIDTH) / 2;
+    state.running = true;
+
+    startScreen.hidden = true;
+    gameOverScreen.hidden = true;
+    pauseBadge.hidden = true;
+    pauseBtn.disabled = false;
+    pauseBtn.textContent = translations[currentLang].pause;
+    restartSideBtn.disabled = false;
+
+    updateHUD();
+    lastFrameTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+    spawnTimeoutId = setTimeout(spawnObject, 700);
+  }
+
+  /* ---------------------------------------------------------------
+     10b. PAUSE / RESUME
+     --------------------------------------------------------------- */
+  function pauseGame(){
+    if (!state || !state.running || state.paused || !gameOverScreen.hidden) return;
+    state.paused = true;
+    cancelAnimationFrame(rafId);
+    clearTimeout(spawnTimeoutId);
+    pauseBadge.hidden = false;
+    pauseBtn.textContent = translations[currentLang].resume;
+  }
+
+  function resumeGame(){
+    if (!state || !state.running || !state.paused) return;
+    state.paused = false;
+    pauseBadge.hidden = true;
+    pauseBtn.textContent = translations[currentLang].pause;
+    lastFrameTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+    spawnTimeoutId = setTimeout(spawnObject, currentSpawnInterval());
+  }
+
+  function togglePause(){
+    if (!state || !state.running) return;
+    if (state.paused) resumeGame(); else pauseGame();
+  }
+
+  /* ---------------------------------------------------------------
+     10c. PLAYER NAME / GUEST
+     --------------------------------------------------------------- */
+  let currentPlayerName = '';
+
+  function makeGuestName(){
+    return 'Guest-' + Math.floor(1000 + Math.random() * 9000);
+  }
+
+  function setPlayerName(name){
+    currentPlayerName = name;
+    try { sessionStorage.setItem('orchardRush_playerName', name); } catch (e) {}
+    playerNameDisplay.textContent = name;
+    nameScreen.hidden = true;
+    startScreen.hidden = false;
+  }
+
+  function initPlayer(){
+    let savedName = null;
+    try { savedName = sessionStorage.getItem('orchardRush_playerName'); } catch (e) {}
+    if (savedName){
+      currentPlayerName = savedName;
+      playerNameDisplay.textContent = savedName;
+      nameScreen.hidden = true;
+      startScreen.hidden = false;
+    } else {
+      nameScreen.hidden = false;
+      startScreen.hidden = true;
+    }
+  }
+
+  nameSubmitBtn.addEventListener('click', () => {
+    const val = nameInput.value.trim();
+    setPlayerName(val || makeGuestName());
+  });
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') nameSubmitBtn.click();
+  });
+  guestBtn.addEventListener('click', () => setPlayerName(makeGuestName()));
+  changeNameBtn.addEventListener('click', () => {
+    if (state && state.running && !state.paused) pauseGame();
+    nameInput.value = '';
+    nameScreen.hidden = false;
+    startScreen.hidden = true;
+  });
+
+  /* ---------------------------------------------------------------
+     10d. SESSION SCORES (sessionStorage)
+     --------------------------------------------------------------- */
+  const SCORES_KEY = 'orchardRush_scores';
+
+  function loadScores(){
+    try { return JSON.parse(sessionStorage.getItem(SCORES_KEY)) || []; }
+    catch (e) { return []; }
+  }
+
+  function saveScore(name, score){
+    const scores = loadScores();
+    scores.push({ name, score });
+    scores.sort((a, b) => b.score - a.score);
+    const trimmed = scores.slice(0, 10);
+    try { sessionStorage.setItem(SCORES_KEY, JSON.stringify(trimmed)); } catch (e) {}
+    return trimmed;
+  }
+
+  function renderScores(){
+    const scores = loadScores();
+    scoresListEl.innerHTML = '';
+    if (!scores.length){
+      const li = document.createElement('li');
+      li.className = 'score-empty';
+      li.textContent = translations[currentLang].noScores;
+      scoresListEl.appendChild(li);
+      return;
+    }
+    scores.forEach(s => {
+      const li = document.createElement('li');
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 's-name';
+      nameSpan.textContent = s.name;
+      const scoreSpan = document.createElement('span');
+      scoreSpan.className = 's-score';
+      scoreSpan.textContent = s.score;
+      li.appendChild(nameSpan);
+      li.appendChild(scoreSpan);
+      scoresListEl.appendChild(li);
+    });
+  }
+
+  function renderGameOverNote(){
+    if (gameOverScreen.hidden) return;
+    finalScoreEl.textContent = lastFinalScore;
+    const dict = translations[currentLang];
+    highScoreNoteEl.textContent = lastWasHighScore
+      ? dict.newHighScore
+      : dict.bestSession + highScore;
+  }
+
+  function endGame(){
+    state.running = false;
+    state.paused = false;
+    cancelAnimationFrame(rafId);
+    clearTimeout(spawnTimeoutId);
+    pauseBadge.hidden = true;
+    pauseBtn.disabled = true;
+    restartSideBtn.disabled = false;
+
+    lastWasHighScore = state.score > highScore && state.score > 0;
+    if (state.score > highScore) highScore = state.score;
+    lastFinalScore = state.score;
+
+    saveScore(currentPlayerName || makeGuestName(), state.score);
+    renderScores();
+
+    gameOverScreen.hidden = false;
+    renderGameOverNote();
+  }
+
+  window.addEventListener('resize', measureArea);
+
+  function spawnFireflies(){
+    for (let i = 0; i < 10; i++){
+      const f = document.createElement('div');
+      f.className = 'firefly';
+      f.style.left = Math.random() * 100 + '%';
+      f.style.top = (10 + Math.random() * 40) + '%';
+      f.style.animationDelay = (Math.random() * 5) + 's';
+      f.style.animationDuration = (4 + Math.random() * 4) + 's';
+      gameArea.insertBefore(f, gameArea.querySelector('.ground'));
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+  pauseBtn.addEventListener('click', togglePause);
+  restartSideBtn.addEventListener('click', () => {
+    if (!nameScreen.hidden) return;
+    startGame();
+  });
+
+  // Highest score this browser session, loaded before any game is played.
+  highScore = loadScores().reduce((max, s) => Math.max(max, s.score), 0);
+
+  applyLanguage('en');
+  applyMood('night');
+  initPlayer();
+  renderScores();
+  spawnFireflies();
+  measureArea();
+})();
+</script>
+</body>
+</html>
