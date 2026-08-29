@@ -59,24 +59,58 @@
   }
   body[lang="ar"]{ font-family: var(--font-ar); }
 
-  /* ---------- Mood-reactive full-page backdrop ---------- */
-  body[data-mood="night"]{
-    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(84,104,178,0.4), transparent 62%),
-                 linear-gradient(180deg, #0a0f28 0%, #171f4a 40%, #26305f 72%, #120c1f 100%);
-    --sparkle-opacity: 0.65;
+  /* ---------- Mood-reactive full-page backdrop ----------
+     Every theme below has live, pointer-reactive scenery (see the
+     LIVE BACKGROUND LAYER further down) — purely static themes were
+     removed in favor of ones you can actually nudge and click. */
+  body[data-mood="ocean"]{
+    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(120,220,255,0.35), transparent 62%),
+                 linear-gradient(180deg, #08324f 0%, #0e5478 35%, #106e8f 65%, #063047 100%);
+    --sparkle-opacity: 0; --treeline-opacity: 0;
   }
-  body[data-mood="day"]{
-    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(255,246,201,0.65), transparent 62%),
-                 linear-gradient(180deg, #3f9fe0 0%, #7fc9f2 40%, #bfe6fb 72%, #eef8ff 100%);
-    --sparkle-opacity: 0;
+  body[data-mood="sponge"]{
+    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(255,244,140,0.5), transparent 62%),
+                 linear-gradient(180deg, #17b6c4 0%, #24c9d6 35%, #ffe25c 78%, #ffd23f 100%);
+    --sparkle-opacity: 0; --treeline-opacity: 0;
   }
-  body[data-mood="sunset"]{
-    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(255,163,97,0.5), transparent 62%),
-                 linear-gradient(180deg, #241049 0%, #7a3a68 40%, #c96a4b 72%, #6f3a24 100%);
-    --sparkle-opacity: 0.4;
+  body[data-mood="shore"]{
+    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(255,240,190,0.6), transparent 62%),
+                 linear-gradient(180deg, #58c2e0 0%, #9fe0ea 42%, #f4e3b8 78%, #e8c988 100%);
+    --sparkle-opacity: 0; --treeline-opacity: 0;
+  }
+  body[data-mood="meteor"]{
+    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(150,130,255,0.4), transparent 62%),
+                 linear-gradient(180deg, #030310 0%, #0e0b2e 40%, #1c1450 75%, #05030f 100%);
+    --sparkle-opacity: 0.85; --treeline-opacity: 0;
+  }
+  body[data-mood="firefly"]{
+    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(180,255,150,0.3), transparent 62%),
+                 linear-gradient(180deg, #061a10 0%, #0e2f1c 40%, #163f26 75%, #050f0a 100%);
+    --sparkle-opacity: 0.3; --treeline-opacity: 0.35;
+  }
+  body[data-mood="dragon"]{
+    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(255,196,90,0.35), transparent 62%),
+                 linear-gradient(180deg, #1a0a2e 0%, #3a1258 40%, #5c1f6b 75%, #180a28 100%);
+    --sparkle-opacity: 0.5; --treeline-opacity: 0;
+  }
+  body[data-mood="pirate"]{
+    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(255,224,150,0.4), transparent 62%),
+                 linear-gradient(180deg, #0d3a52 0%, #1f6f8a 40%, #4fa6b0 72%, #e8d191 100%);
+    --sparkle-opacity: 0; --treeline-opacity: 0;
+  }
+  body[data-mood="mystery"]{
+    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(160,190,220,0.25), transparent 62%),
+                 linear-gradient(180deg, #10151f 0%, #1c2635 40%, #2a3547 75%, #0a0d13 100%);
+    --sparkle-opacity: 0.25; --treeline-opacity: 0;
+  }
+  body[data-mood="mecha"]{
+    --page-bg-a: radial-gradient(ellipse 60% 45% at 50% -8%, rgba(90,220,255,0.3), transparent 62%),
+                 linear-gradient(180deg, #060a12 0%, #0e1a2c 40%, #142842 75%, #05070c 100%);
+    --sparkle-opacity: 0.2; --treeline-opacity: 0;
   }
 
-  /* Twinkling sky sparkles behind everything, dimmed in daylight */
+  /* Twinkling sky sparkles behind everything — bright for Meteor Sky,
+     dim for Firefly Grove, off for the daylight/underwater scenes */
   body::before{
     content: "";
     position: fixed; inset: 0;
@@ -89,32 +123,523 @@
       radial-gradient(1.5px 1.5px at 90% 10%, #fff, transparent),
       radial-gradient(2px 2px at 8% 30%, #fff, transparent),
       radial-gradient(1.5px 1.5px at 55% 32%, #fff, transparent);
-    opacity: var(--sparkle-opacity, 0.5);
+    opacity: var(--sparkle-opacity, 0);
     animation: twinkle 5s ease-in-out infinite;
     transition: opacity 0.7s ease;
     pointer-events: none;
     z-index: -2;
   }
   @keyframes twinkle{
-    0%, 100%{ opacity: var(--sparkle-opacity, 0.5); }
-    50%{ opacity: calc(var(--sparkle-opacity, 0.5) * 0.4); }
+    0%, 100%{ opacity: var(--sparkle-opacity, 0); }
+    50%{ opacity: calc(var(--sparkle-opacity, 0) * 0.4); }
   }
 
-  /* A soft, blurred orchard treeline framing the bottom of every screen —
-     ties the whole page back to the game's basket-and-orchard theme. */
+  /* A soft, blurred treeline — reused as a dusk forest silhouette
+     for Firefly Grove, hidden everywhere else */
   body::after{
     content: "🌳🌲🍃🌳🌲🍃🌳🌲🍃🌳🌲🍃🌳🌲🍃🌳🌲🍃🌳🌲🍃🌳🌲🍃";
     position: fixed; left: -30px; right: -30px; bottom: -34px;
     font-size: clamp(46px, 8vw, 74px);
     line-height: 1; letter-spacing: 14px; white-space: nowrap;
     text-align: center;
-    opacity: 0.22;
+    opacity: var(--treeline-opacity, 0);
     filter: blur(1.5px) saturate(0.85);
     pointer-events: none;
     z-index: -1;
+    transition: opacity 0.5s ease;
   }
 
   .page-wrap{ position: relative; z-index: 1; }
+
+  /* ============================================================
+     LIVE BACKGROUND LAYER — every mood below has scenery that
+     actually moves AND reacts to the pointer: a gentle parallax
+     follow on hover/move, plus a burst effect on click/tap.
+     Purely decorative (aria-hidden), so it never blocks real UI.
+     ============================================================ */
+  .bg-decor{
+    position: fixed; inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .bg-decor > *{ display: none; }
+  .bg-decor .bg-parallax{ position: absolute; inset: 0; }
+  .bg-decor .bg-item{ position: absolute; }
+
+  /* Smoothed pointer position, updated in JS via requestAnimationFrame
+     lerp for buttery-smooth (not jumpy) parallax motion. */
+  :root{ --px: 50%; --py: 50%; }
+
+  /* ---------- Ocean: fish swim, bubbles rise, seaweed sways —
+     the whole scene drifts gently toward the pointer ---------- */
+  .bg-parallax.ocean-layer{
+    transform: translate(calc((var(--px) - 50%) * 0.16), calc((var(--py) - 50%) * 0.1));
+    transition: transform 0.05s linear;
+    will-change: transform;
+  }
+  body[data-mood="ocean"] .ocean-layer{ display: block; }
+
+  .bg-fish{
+    font-size: clamp(26px, 5vw, 42px);
+    left: -10%;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+    animation: swim-right 18s linear infinite;
+  }
+  .bg-fish.f1{ top: 16%; animation-duration: 16s; }
+  .bg-fish.f2{ top: 34%; animation-duration: 22s; animation-delay: -4s; }
+  .bg-fish.f3{ top: 52%; animation-duration: 19s; animation-delay: -9s; }
+  .bg-fish.f4{ top: 68%; animation-duration: 25s; animation-delay: -13s; }
+  .bg-fish.rev{ animation-name: swim-left; }
+  body[data-mood="ocean"] .bg-fish{ display: block; }
+  @keyframes swim-right{
+    0%{ left: -10%; transform: scaleX(-1); }
+    49%{ transform: scaleX(-1); }
+    50%{ left: 110%; transform: scaleX(1); }
+    99%{ transform: scaleX(1); }
+    100%{ left: -10%; transform: scaleX(-1); }
+  }
+  @keyframes swim-left{
+    0%{ left: 110%; transform: scaleX(1); }
+    49%{ transform: scaleX(1); }
+    50%{ left: -10%; transform: scaleX(-1); }
+    99%{ transform: scaleX(-1); }
+    100%{ left: 110%; transform: scaleX(1); }
+  }
+
+  .bg-bubble{
+    bottom: -8%;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.15) 70%);
+    border: 1px solid rgba(255,255,255,0.4);
+    animation: bubble-rise 9s ease-in infinite;
+  }
+  .bg-bubble.b1{ left: 8%;  width:10px; height:10px; animation-duration: 8s;  animation-delay: 0s; }
+  .bg-bubble.b2{ left: 22%; width:16px; height:16px; animation-duration: 11s; animation-delay: -2s; }
+  .bg-bubble.b3{ left: 38%; width:9px;  height:9px;  animation-duration: 7s;  animation-delay: -5s; }
+  .bg-bubble.b4{ left: 55%; width:13px; height:13px; animation-duration: 10s; animation-delay: -1s; }
+  .bg-bubble.b5{ left: 71%; width:18px; height:18px; animation-duration: 13s; animation-delay: -7s; }
+  .bg-bubble.b6{ left: 87%; width:11px; height:11px; animation-duration: 9s;  animation-delay: -3.5s; }
+  .bg-parallax.bubble-layer{
+    transform: translate(calc((var(--px) - 50%) * 0.12), calc((var(--py) - 50%) * 0.08));
+    transition: transform 0.05s linear;
+    will-change: transform;
+  }
+  body[data-mood="ocean"] .bubble-layer,
+  body[data-mood="sponge"] .bubble-layer{ display: block; }
+  @keyframes bubble-rise{
+    0%{ bottom: -8%; opacity: 0; transform: translateX(0); }
+    10%{ opacity: 0.85; }
+    50%{ transform: translateX(14px); }
+    90%{ opacity: 0.6; }
+    100%{ bottom: 108%; opacity: 0; transform: translateX(-10px); }
+  }
+
+  .bg-seaweed{
+    bottom: -4px;
+    font-size: clamp(50px, 9vw, 90px);
+    line-height: 1;
+    transform-origin: bottom center;
+    filter: blur(0.3px);
+    opacity: 0.7;
+    animation: sway 4.5s ease-in-out infinite;
+  }
+  .bg-seaweed.sw1{ left: 4%;  animation-duration: 4s; }
+  .bg-seaweed.sw2{ left: 18%; animation-duration: 5.5s; animation-delay: -1.5s; }
+  .bg-seaweed.sw3{ right: 6%; animation-duration: 4.8s; animation-delay: -0.6s; }
+  body[data-mood="ocean"] .bg-seaweed{ display: block; }
+  @keyframes sway{
+    0%, 100%{ transform: rotate(-6deg); }
+    50%{ transform: rotate(6deg); }
+  }
+
+  /* ---------- Sponge Pop World: bouncy sponges, coral, bubbles —
+     scene tilts toward the pointer like it's peeking at you ---------- */
+  .bg-parallax.sponge-layer{
+    transform: translate(calc((var(--px) - 50%) * 0.1), calc((var(--py) - 50%) * 0.06));
+    transition: transform 0.05s linear;
+    will-change: transform;
+  }
+  body[data-mood="sponge"] .sponge-layer{ display: block; }
+
+  .bg-sponge{
+    font-size: clamp(38px, 7vw, 62px);
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.2));
+    animation: pop-bounce 2.6s ease-in-out infinite;
+  }
+  .bg-sponge.sp1{ left: 10%; bottom: 6%; animation-delay: 0s; }
+  .bg-sponge.sp2{ right: 12%; bottom: 10%; animation-delay: -1.1s; animation-duration: 3.1s; }
+  .bg-sponge.sp3{ left: 42%; top: 12%; animation-delay: -1.9s; animation-duration: 2.9s; }
+  body[data-mood="sponge"] .bg-sponge{ display: block; }
+  @keyframes pop-bounce{
+    0%, 100%{ transform: translateY(0) scale(1); }
+    50%{ transform: translateY(-16px) scale(1.08); }
+  }
+
+  .bg-coral{
+    font-size: clamp(40px, 8vw, 66px);
+    bottom: -6px;
+    animation: sway 5s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  .bg-coral.c1{ left: 30%; animation-duration: 4.2s; }
+  .bg-coral.c2{ right: 26%; animation-duration: 5.4s; animation-delay: -1s; }
+  body[data-mood="sponge"] .bg-coral{ display: block; }
+
+  /* ---------- Shore: rolling waves, gliding gulls, and a sun that
+     drifts, shines, and leans toward the pointer ---------- */
+  .bg-sun-wrap{
+    top: 8%; left: 12%;
+    transform: translate(calc((var(--px) - 50%) * 0.3), calc((var(--py) - 50%) * 0.2));
+    transition: transform 0.05s linear;
+    will-change: transform;
+  }
+  body[data-mood="shore"] .bg-sun-wrap{ display: block; }
+  .bg-sun{
+    position: relative;
+    width: clamp(70px, 12vw, 130px); height: clamp(70px, 12vw, 130px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff8d8, #ffdd6b 55%, #ffb347 100%);
+    box-shadow: 0 0 40px 14px rgba(255, 214, 110, 0.55);
+    animation: sun-drift 14s ease-in-out infinite;
+  }
+  @keyframes sun-drift{
+    0%, 100%{ transform: translateY(0) scale(1); box-shadow: 0 0 40px 14px rgba(255,214,110,0.55); }
+    50%{ transform: translateY(26px) scale(1.06); box-shadow: 0 0 58px 20px rgba(255,214,110,0.8); }
+  }
+
+  .bg-wave{
+    left: -10%; right: -10%; bottom: 0;
+    height: 90px;
+    background: repeating-linear-gradient(
+      100deg,
+      rgba(255,255,255,0.55) 0 18px,
+      rgba(160,220,235,0.35) 18px 46px,
+      rgba(255,255,255,0.55) 46px 64px
+    );
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    opacity: 0.55;
+    animation: wave-roll 6s linear infinite;
+  }
+  .bg-wave.w2{ height: 60px; opacity: 0.35; animation-duration: 9s; animation-direction: reverse; }
+  body[data-mood="shore"] .bg-wave{ display: block; }
+  @keyframes wave-roll{
+    0%{ background-position-x: 0; }
+    100%{ background-position-x: 240px; }
+  }
+
+  .bg-gull{
+    font-size: clamp(18px, 3vw, 26px);
+    top: 14%; left: -8%;
+    animation: fly-across 22s linear infinite;
+  }
+  .bg-gull.g2{ top: 22%; animation-duration: 28s; animation-delay: -9s; }
+  body[data-mood="shore"] .bg-gull{ display: block; }
+  @keyframes fly-across{
+    0%{ left: -8%; transform: translateY(0); }
+    25%{ transform: translateY(-10px); }
+    50%{ transform: translateY(0); }
+    75%{ transform: translateY(-8px); }
+    100%{ left: 108%; transform: translateY(0); }
+  }
+
+  /* ---------- Meteor Sky: a starfield with shooting meteors that
+     streak past faster the more you move the pointer ---------- */
+  .bg-parallax.meteor-layer{
+    transform: translate(calc((var(--px) - 50%) * 0.08), calc((var(--py) - 50%) * 0.05));
+    transition: transform 0.05s linear;
+    will-change: transform;
+  }
+  body[data-mood="meteor"] .meteor-layer{ display: block; }
+
+  .bg-meteor{
+    width: 3px; height: 3px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 8px 2px rgba(255,255,255,0.8);
+    animation: meteor-streak 4.5s linear infinite;
+  }
+  .bg-meteor::after{
+    content: "";
+    position: absolute; top: 50%; right: 100%;
+    width: 90px; height: 1.5px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75));
+    transform: translateY(-50%);
+  }
+  .bg-meteor.m1{ top: 8%;  left: 78%; animation-duration: 3.4s; animation-delay: 0s; }
+  .bg-meteor.m2{ top: 22%; left: 92%; animation-duration: 5.2s; animation-delay: -1.8s; }
+  .bg-meteor.m3{ top: 4%;  left: 55%; animation-duration: 4.1s; animation-delay: -3s; }
+  body[data-mood="meteor"] .bg-meteor{ display: block; }
+  @keyframes meteor-streak{
+    0%{ transform: translate(0,0) rotate(28deg); opacity: 0; }
+    8%{ opacity: 1; }
+    70%{ opacity: 1; }
+    100%{ transform: translate(-620px, 340px) rotate(28deg); opacity: 0; }
+  }
+
+  /* ---------- Firefly Grove: fireflies drift lazily and lean
+     toward the pointer like they're curious about it ---------- */
+  .bg-parallax.firefly-layer{
+    transform: translate(calc((var(--px) - 50%) * 0.14), calc((var(--py) - 50%) * 0.1));
+    transition: transform 0.05s linear;
+    will-change: transform;
+  }
+  body[data-mood="firefly"] .firefly-layer{ display: block; }
+
+  .bg-firefly{
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff8c9, #d9ff5c 55%, transparent 75%);
+    box-shadow: 0 0 10px 3px rgba(220,255,110,0.65);
+    animation: firefly-drift 7s ease-in-out infinite, firefly-blink 2.2s ease-in-out infinite;
+  }
+  .bg-firefly.fl1{ top: 22%; left: 12%; animation-duration: 8s, 2.1s; }
+  .bg-firefly.fl2{ top: 40%; left: 30%; animation-duration: 9.5s, 1.8s; animation-delay: -2s, -0.6s; }
+  .bg-firefly.fl3{ top: 62%; left: 18%; animation-duration: 7.2s, 2.6s; animation-delay: -4s, -1.2s; }
+  .bg-firefly.fl4{ top: 30%; left: 68%; animation-duration: 10s, 2.3s; animation-delay: -1s, -0.3s; }
+  .bg-firefly.fl5{ top: 55%; left: 80%; animation-duration: 8.6s, 1.9s; animation-delay: -3.5s, -1.5s; }
+  .bg-firefly.fl6{ top: 72%; left: 52%; animation-duration: 9s, 2.4s; animation-delay: -5s, -0.8s; }
+  body[data-mood="firefly"] .bg-firefly{ display: block; }
+  @keyframes firefly-drift{
+    0%, 100%{ transform: translate(0,0); }
+    25%{ transform: translate(24px, -18px); }
+    50%{ transform: translate(-10px, -30px); }
+    75%{ transform: translate(-26px, -6px); }
+  }
+  @keyframes firefly-blink{
+    0%, 100%{ opacity: 0.35; }
+    50%{ opacity: 1; }
+  }
+
+  /* ---------- Dragon Realm: glowing wish-orbs drift and orbit,
+     a distant dragon silhouette glides across the sky ---------- */
+  .bg-parallax.dragon-layer{
+    transform: translate(calc((var(--px) - 50%) * 0.14), calc((var(--py) - 50%) * 0.1));
+    transition: transform 0.05s linear;
+    will-change: transform;
+  }
+  body[data-mood="dragon"] .dragon-layer{ display: block; }
+
+  .bg-orb{
+    width: clamp(20px, 3.4vw, 32px); height: clamp(20px, 3.4vw, 32px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3c4, #ffb84d 60%, #b5651d 100%);
+    box-shadow: 0 0 16px 4px rgba(255,184,77,0.6);
+    animation: orb-float 6s ease-in-out infinite;
+  }
+  .bg-orb::after{
+    content: "★"; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: #b5651d; opacity: 0.7;
+  }
+  .bg-orb.o1{ top: 18%; left: 14%; animation-duration: 5.5s; }
+  .bg-orb.o2{ top: 30%; left: 76%; animation-duration: 7s;  animation-delay: -1.5s; }
+  .bg-orb.o3{ top: 58%; left: 22%; animation-duration: 6.2s; animation-delay: -3s; }
+  .bg-orb.o4{ top: 68%; left: 82%; animation-duration: 6.8s; animation-delay: -2s; }
+  .bg-orb.o5{ top: 45%; left: 48%; animation-duration: 5.8s; animation-delay: -4s; }
+  body[data-mood="dragon"] .bg-orb{ display: block; }
+  @keyframes orb-float{
+    0%, 100%{ transform: translateY(0) rotate(0deg); }
+    50%{ transform: translateY(-20px) rotate(8deg); }
+  }
+
+  .bg-dragon{
+    font-size: clamp(40px, 7vw, 64px);
+    top: 12%; left: -12%;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
+    animation: dragon-glide 26s linear infinite;
+  }
+  body[data-mood="dragon"] .bg-dragon{ display: block; }
+  @keyframes dragon-glide{
+    0%{ left: -12%; transform: translateY(0) scaleX(1); }
+    48%{ transform: translateY(-16px) scaleX(1); }
+    50%{ left: 112%; transform: translateY(-16px) scaleX(-1); }
+    98%{ transform: translateY(0) scaleX(-1); }
+    100%{ left: -12%; transform: translateY(0) scaleX(1); }
+  }
+
+  /* ---------- Pirate Seas: a ship sails the horizon, gulls circle,
+     waves roll, and a distant island glints with treasure ---------- */
+  .bg-parallax.pirate-layer{
+    transform: translate(calc((var(--px) - 50%) * 0.1), calc((var(--py) - 50%) * 0.06));
+    transition: transform 0.05s linear;
+    will-change: transform;
+  }
+  body[data-mood="pirate"] .pirate-layer{ display: block; }
+
+  .bg-ship{
+    font-size: clamp(48px, 9vw, 84px);
+    bottom: 14%; left: 50%;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+    animation: ship-sail 16s ease-in-out infinite;
+  }
+  @keyframes ship-sail{
+    0%, 100%{ transform: translate(-160px, 0) rotate(-2deg); }
+    50%{ transform: translate(160px, -10px) rotate(2deg); }
+  }
+
+  .bg-treasure{
+    font-size: clamp(28px, 5vw, 40px);
+    animation: pop-bounce 3s ease-in-out infinite;
+  }
+  .bg-treasure.t1{ bottom: 8%; left: 8%; }
+  .bg-treasure.t2{ bottom: 12%; right: 10%; animation-delay: -1.4s; animation-duration: 3.4s; }
+  body[data-mood="pirate"] .bg-treasure{ display: block; }
+
+  /* ---------- Mystery Noir: a magnifying glass trails the pointer,
+     footprints fade across the floor, fog drifts through gaslight ---------- */
+  .bg-magnifier{
+    top: 30%; left: 30%;
+    font-size: clamp(40px, 7vw, 60px);
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+    transform: translate(calc((var(--px) - 50%) * 0.5), calc((var(--py) - 50%) * 0.4)) rotate(-8deg);
+    transition: transform 0.08s linear;
+    will-change: transform;
+    animation: magnifier-bob 3.5s ease-in-out infinite;
+  }
+  body[data-mood="mystery"] .bg-magnifier{ display: block; }
+  @keyframes magnifier-bob{
+    0%, 100%{ margin-top: 0; }
+    50%{ margin-top: -10px; }
+  }
+
+  .bg-fog{
+    width: 70vw; height: 160px;
+    bottom: -20px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(200,210,225,0.28), transparent 70%);
+    filter: blur(6px);
+    animation: fog-drift 18s ease-in-out infinite;
+  }
+  .bg-fog.fg1{ left: -20%; animation-duration: 20s; }
+  .bg-fog.fg2{ right: -25%; bottom: 4%; animation-duration: 24s; animation-delay: -8s; }
+  body[data-mood="mystery"] .bg-fog{ display: block; }
+  @keyframes fog-drift{
+    0%, 100%{ transform: translateX(0); }
+    50%{ transform: translateX(60px); }
+  }
+
+  .bg-footprints{
+    bottom: 6%; left: 20%;
+    font-size: clamp(16px, 2.6vw, 22px);
+    letter-spacing: 30px;
+    opacity: 0.35;
+    animation: footprints-fade 6s ease-in-out infinite;
+  }
+  body[data-mood="mystery"] .bg-footprints{ display: block; }
+  @keyframes footprints-fade{
+    0%, 100%{ opacity: 0.15; }
+    50%{ opacity: 0.4; }
+  }
+
+  /* ---------- Mecha Arena: a scrolling tech grid, a pulsing energy
+     shield that reacts to the pointer, drifting power sparks ---------- */
+  .bg-grid{
+    inset: -10% -10%;
+    background-image:
+      linear-gradient(rgba(90,212,255,0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(90,212,255,0.14) 1px, transparent 1px);
+    background-size: 46px 46px;
+    animation: grid-scroll 9s linear infinite;
+  }
+  body[data-mood="mecha"] .bg-grid{ display: block; }
+  @keyframes grid-scroll{
+    0%{ background-position: 0 0, 0 0; }
+    100%{ background-position: 46px 46px, 46px 46px; }
+  }
+
+  .bg-shield{
+    top: 50%; left: 50%;
+    width: clamp(160px, 26vw, 260px); height: clamp(160px, 26vw, 260px);
+    margin: calc(clamp(160px, 26vw, 260px) / -2) 0 0 calc(clamp(160px, 26vw, 260px) / -2);
+    border-radius: 50%;
+    border: 2px solid rgba(90,212,255,0.5);
+    box-shadow: 0 0 30px 6px rgba(90,212,255,0.35) inset, 0 0 40px 8px rgba(90,212,255,0.25);
+    transform: translate(calc((var(--px) - 50%) * 0.22), calc((var(--py) - 50%) * 0.16));
+    transition: transform 0.06s linear;
+    will-change: transform;
+    animation: shield-pulse 3.4s ease-in-out infinite;
+  }
+  body[data-mood="mecha"] .bg-shield{ display: block; }
+  @keyframes shield-pulse{
+    0%, 100%{ opacity: 0.55; transform: scale(1) translate(calc((var(--px) - 50%) * 0.22), calc((var(--py) - 50%) * 0.16)); }
+    50%{ opacity: 0.9; transform: scale(1.05) translate(calc((var(--px) - 50%) * 0.22), calc((var(--py) - 50%) * 0.16)); }
+  }
+
+  .bg-spark{
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: #7fe6ff;
+    box-shadow: 0 0 8px 2px rgba(127,230,255,0.8);
+    animation: spark-drift 5s linear infinite;
+  }
+  .bg-spark.sk1{ top: 20%; left: 15%; animation-duration: 4.4s; }
+  .bg-spark.sk2{ top: 70%; left: 80%; animation-duration: 5.6s; animation-delay: -1.5s; }
+  .bg-spark.sk3{ top: 40%; left: 88%; animation-duration: 4.9s; animation-delay: -2.8s; }
+  body[data-mood="mecha"] .bg-spark{ display: block; }
+  @keyframes spark-drift{
+    0%{ transform: translate(0,0); opacity: 0; }
+    15%{ opacity: 1; }
+    85%{ opacity: 1; }
+    100%{ transform: translate(-70px, 40px); opacity: 0; }
+  }
+
+  /* ---------- Click / tap burst effects — spawned by JS at the
+     pointer position, one look per active mood ---------- */
+  .bg-fx{
+    position: fixed;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .bg-fx-ripple{
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.85);
+    border-radius: 50%;
+    animation: fx-ripple 0.9s ease-out forwards;
+  }
+  @keyframes fx-ripple{
+    0%{ width: 10px; height: 10px; opacity: 0.9; }
+    100%{ width: 130px; height: 130px; opacity: 0; }
+  }
+  .bg-fx-pop{
+    font-size: 30px;
+    animation: fx-pop 0.55s ease-out forwards;
+  }
+  @keyframes fx-pop{
+    0%{ transform: translate(-50%,-50%) scale(0.3); opacity: 1; }
+    70%{ transform: translate(-50%,-50%) scale(1.3); opacity: 1; }
+    100%{ transform: translate(-50%,-50%) scale(1.6); opacity: 0; }
+  }
+  .bg-fx-spark, .bg-fx-glowburst{ width: 0; height: 0; }
+  .bg-fx-spark span, .bg-fx-glowburst span{
+    position: absolute; top: 0; left: 0;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    transform: rotate(var(--ang)) translateX(0);
+    animation: fx-burst 0.7s ease-out forwards;
+  }
+  .bg-fx-spark span{ background: #fff; box-shadow: 0 0 6px 2px rgba(255,255,255,0.9); }
+  .bg-fx-glowburst span{ background: #e6ff8a; box-shadow: 0 0 8px 3px rgba(220,255,110,0.85); }
+  .bg-fx-spark.gold span{ background: #ffd76a; box-shadow: 0 0 8px 3px rgba(255,196,90,0.9); }
+  .bg-fx-spark.cyan span{ background: #7fe6ff; box-shadow: 0 0 8px 3px rgba(127,230,255,0.9); }
+  @keyframes fx-burst{
+    0%{ transform: rotate(var(--ang)) translateX(0); opacity: 1; }
+    100%{ transform: rotate(var(--ang)) translateX(46px); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .bg-sun, .bg-fish, .bg-bubble, .bg-seaweed, .bg-sponge, .bg-coral,
+    .bg-wave, .bg-gull, .bg-meteor, .bg-firefly,
+    .bg-orb, .bg-dragon, .bg-ship, .bg-treasure,
+    .bg-magnifier, .bg-fog, .bg-footprints,
+    .bg-grid, .bg-shield, .bg-spark,
+    .bg-parallax{
+      animation: none !important;
+      transform: none !important;
+    }
+  }
 
   /* ============================================================
      PAGE WRAP — lets the game shell and the surrounding control
@@ -144,7 +669,10 @@
     border-radius: 26px;
     overflow: hidden;
     box-shadow: 0 24px 60px rgba(30,20,60,0.28), 0 2px 0 rgba(255,255,255,0.6) inset;
-    background: #10091f;
+    background: rgba(16,9,31,0.22);
+    backdrop-filter: blur(10px) saturate(1.3);
+    -webkit-backdrop-filter: blur(10px) saturate(1.3);
+    border: 1px solid rgba(255,255,255,0.08);
     flex-shrink: 0;
   }
 
@@ -156,7 +684,9 @@
   .side-controls{
     width: min(96vw, 260px);
     flex-shrink: 0;
-    background: var(--panel-solid);
+    background: rgba(25,18,39,0.28);
+    backdrop-filter: blur(10px) saturate(1.3);
+    -webkit-backdrop-filter: blur(10px) saturate(1.3);
     border: 1px solid rgba(255,255,255,0.08);
     border-radius: 22px;
     padding: 18px;
@@ -211,6 +741,13 @@
   .ctrl-btn:active{ transform: translateY(1px); }
   .ctrl-btn:disabled{ opacity:0.4; cursor:not-allowed; }
   .ctrl-btn.danger{ border-color: rgba(255,93,93,0.4); }
+
+  .scores-group > summary{
+    list-style: none;
+    cursor: default;
+  }
+  .scores-group > summary::marker,
+  .scores-group > summary::-webkit-details-marker{ display: none; }
 
   .scores-list{
     list-style:none; margin:0; padding:0;
@@ -278,29 +815,131 @@
   }
   body[lang="ar"] .pause-badge span{ font-family: var(--font-ar); }
 
-  @media (max-width: 560px){
-    .side-controls{ order: 2; }
-    .game-shell{ order: 1; }
+  /* ============================================================
+     RESPONSIVE: on phones, the side control panel becomes a
+     compact horizontal control bar pinned to the TOP of the
+     screen, above the play area, instead of a tall panel below it.
+     ============================================================ */
+  @media (max-width: 640px){
+    .page-wrap{ flex-direction: column; align-items: stretch; gap: 10px; }
+    .game-shell{ order: 2; width: 100%; margin: 0 auto; }
+
+    .side-controls{
+      order: 1;
+      width: 100%;
+      max-height: none;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      padding: 10px 14px;
+      border-radius: 16px;
+    }
+
+    /* Brand already shows inside the game shell's own topbar — no
+       need to repeat it in the compact mobile bar. */
+    .side-controls > .brand{ display: none; }
+
+    .side-controls .ctrl-group{
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      flex: 0 1 auto;
+    }
+    .side-controls .ctrl-label{
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    .side-controls .player-group{ gap: 4px; }
+    #playerNameDisplay{ font-size: 13px; }
+    .change-link{ font-size: 10.5px; }
+
+    .side-controls .mood-dots{ gap: 5px; }
+    .mood-dot{ width: 18px; height: 18px; }
+
+    .side-controls .lang-btn{ width: auto; padding: 6px 10px; font-size: 11.5px; }
+
+    .side-controls .ctrl-row{ gap: 6px; }
+    .side-controls .ctrl-btn{ font-size: 12px; padding: 7px 10px; min-width: auto; }
+    .side-controls .ctrl-hint{ display: none; }
+
+    /* Scores collapse into a tap-to-expand panel so the bar itself
+       stays a single slim row across the top of the screen. */
+    .scores-group{ flex: 1 1 100%; order: 5; flex-direction: column; align-items: flex-start; }
+    .scores-group > summary{
+      cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .scores-group > summary::after{ content: "▾"; margin-inline-start: 2px; }
+    .scores-group[open] > summary::after{ content: "▴"; }
+    .scores-group .scores-list{ margin-top: 8px; max-height: 160px; }
+
+    .side-credit{
+      flex: 1 1 100%; order: 6;
+      border-top: none; padding-top: 0; font-size: 10px;
+    }
   }
 
-  /* ---------- MOOD THEMES (color tokens only — layout unaffected) --------- */
-  .game-shell[data-mood="night"]{
-    --sky-top:#0b1130; --sky-mid:#1c2b63; --sky-horizon:#5468b2;
-    --ground-dark:#1c3a22; --ground-mid:#2e5c34; --ground-light:#437a45;
-    --celestial:#fdf3cf; --celestial-glow: rgba(253,243,207,0.35);
-    --firefly-opacity: 1;
+
+
+  /* ---------- MOOD THEMES (color tokens only — layout unaffected) —
+     every remaining theme has an interactive live background, see
+     the LIVE BACKGROUND LAYER above. --------- */
+  .game-shell[data-mood="ocean"]{
+    --sky-top:#062338; --sky-mid:#0e5478; --sky-horizon:#3fb6d6;
+    --ground-dark:#0a2f24; --ground-mid:#154f3c; --ground-light:#2c8a68;
+    --celestial:#bdf3ff; --celestial-glow: rgba(120,220,255,0.5);
+    --firefly-opacity: 0.4;
   }
-  .game-shell[data-mood="day"]{
-    --sky-top:#3f9fe0; --sky-mid:#8fd4ff; --sky-horizon:#eef8ff;
-    --ground-dark:#2c6a2e; --ground-mid:#4f9d3f; --ground-light:#78c95a;
-    --celestial:#fff6c9; --celestial-glow: rgba(255,214,110,0.55);
-    --firefly-opacity: 0.12;
+  .game-shell[data-mood="sponge"]{
+    --sky-top:#0f9aa8; --sky-mid:#20c7d3; --sky-horizon:#ffe25c;
+    --ground-dark:#0a6a5a; --ground-mid:#149a7c; --ground-light:#ffce3d;
+    --celestial:#fff6c9; --celestial-glow: rgba(255,222,90,0.55);
+    --firefly-opacity: 0.3;
   }
-  .game-shell[data-mood="sunset"]{
-    --sky-top:#2c1152; --sky-mid:#8a3d72; --sky-horizon:#ff9a62;
-    --ground-dark:#3a2a1a; --ground-mid:#6b4a2a; --ground-light:#a1793f;
-    --celestial:#ffe3ad; --celestial-glow: rgba(255,163,97,0.5);
-    --firefly-opacity: 0.55;
+  .game-shell[data-mood="shore"]{
+    --sky-top:#3a9fd0; --sky-mid:#79cfe6; --sky-horizon:#f4e3b8;
+    --ground-dark:#8a6a35; --ground-mid:#d8b871; --ground-light:#f0dca0;
+    --celestial:#fff6d8; --celestial-glow: rgba(255,224,140,0.55);
+    --firefly-opacity: 0;
+  }
+  .game-shell[data-mood="meteor"]{
+    --sky-top:#04040f; --sky-mid:#151041; --sky-horizon:#4b2a8f;
+    --ground-dark:#0a0a18; --ground-mid:#151530; --ground-light:#242452;
+    --celestial:#e8e6ff; --celestial-glow: rgba(150,130,255,0.5);
+    --firefly-opacity: 0.15;
+  }
+  .game-shell[data-mood="firefly"]{
+    --sky-top:#0d2b1a; --sky-mid:#1f4d2c; --sky-horizon:#9fdd6a;
+    --ground-dark:#142e12; --ground-mid:#265c22; --ground-light:#4a9c3f;
+    --celestial:#fff2b0; --celestial-glow: rgba(255,240,150,0.5);
+    --firefly-opacity: 0.9;
+  }
+  .game-shell[data-mood="dragon"]{
+    --sky-top:#1a0a2e; --sky-mid:#4a1a63; --sky-horizon:#ffb84d;
+    --ground-dark:#2a0f38; --ground-mid:#4a1f52; --ground-light:#7a3a68;
+    --celestial:#ffe3a6; --celestial-glow: rgba(255,196,90,0.55);
+    --firefly-opacity: 0.35;
+  }
+  .game-shell[data-mood="pirate"]{
+    --sky-top:#0d3a52; --sky-mid:#2c7c92; --sky-horizon:#f2d99a;
+    --ground-dark:#8a6a35; --ground-mid:#c9a45f; --ground-light:#e8d191;
+    --celestial:#fff6d8; --celestial-glow: rgba(255,224,140,0.5);
+    --firefly-opacity: 0;
+  }
+  .game-shell[data-mood="mystery"]{
+    --sky-top:#10151f; --sky-mid:#232f42; --sky-horizon:#5a7290;
+    --ground-dark:#0d1017; --ground-mid:#1a2029; --ground-light:#2c3644;
+    --celestial:#d8e4f2; --celestial-glow: rgba(180,200,230,0.4);
+    --firefly-opacity: 0.15;
+  }
+  .game-shell[data-mood="mecha"]{
+    --sky-top:#060a12; --sky-mid:#122238; --sky-horizon:#5ad4ff;
+    --ground-dark:#0a1420; --ground-mid:#16283e; --ground-light:#245078;
+    --celestial:#c8f4ff; --celestial-glow: rgba(90,220,255,0.5);
+    --firefly-opacity: 0.2;
   }
 
   /* ============================================================
@@ -308,7 +947,9 @@
      ============================================================ */
   .topbar{
     z-index: 30;
-    background: linear-gradient(180deg, rgba(6,4,16,0.92), rgba(6,4,16,0.6));
+    background: linear-gradient(180deg, rgba(6,4,16,0.42), rgba(6,4,16,0.12));
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     padding: 10px 14px 8px;
     font-family: var(--font-display);
   }
@@ -338,9 +979,15 @@
   }
   .mood-dot:hover{ transform: scale(1.12); }
   .mood-dot.active{ border-color:#fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
-  .mood-dot[data-mood="night"]{ background: linear-gradient(135deg,#1c2b63,#5468b2); }
-  .mood-dot[data-mood="day"]{ background: linear-gradient(135deg,#3f9fe0,#eef8ff); }
-  .mood-dot[data-mood="sunset"]{ background: linear-gradient(135deg,#8a3d72,#ff9a62); }
+  .mood-dot[data-mood="ocean"]{ background: linear-gradient(135deg,#0e5478,#3fb6d6); }
+  .mood-dot[data-mood="sponge"]{ background: linear-gradient(135deg,#20c7d3,#ffe25c); }
+  .mood-dot[data-mood="shore"]{ background: linear-gradient(135deg,#79cfe6,#f4e3b8); }
+  .mood-dot[data-mood="meteor"]{ background: linear-gradient(135deg,#0e0b2e,#6a3fb5); }
+  .mood-dot[data-mood="firefly"]{ background: linear-gradient(135deg,#123018,#d9ff5c); }
+  .mood-dot[data-mood="dragon"]{ background: linear-gradient(135deg,#4a1a63,#ffb84d); }
+  .mood-dot[data-mood="pirate"]{ background: linear-gradient(135deg,#0d3a52,#f2d99a); }
+  .mood-dot[data-mood="mystery"]{ background: linear-gradient(135deg,#10151f,#5a7290); }
+  .mood-dot[data-mood="mecha"]{ background: linear-gradient(135deg,#0a1420,#5ad4ff); }
 
   .lang-btn{
     font-family: var(--font-body);
@@ -386,9 +1033,18 @@
     min-height: 0;
     overflow: hidden;
     touch-action: none;
+    background: transparent;
+  }
+  .game-area::before{
+    content: "";
+    position: absolute; inset: 0;
     background:
       radial-gradient(ellipse 60% 40% at 50% 8%, var(--celestial-glow), transparent 60%),
       linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-horizon) 100%);
+    opacity: 0.5;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    pointer-events: none;
   }
 
   .moon{
@@ -565,11 +1221,98 @@
   }
 </style>
 </head>
-<body data-mood="night">
+<body data-mood="ocean">
+
+<div class="bg-decor" id="bgDecor" aria-hidden="true">
+
+  <!-- OCEAN -->
+  <div class="bg-parallax ocean-layer">
+    <div class="bg-item bg-fish f1">🐠</div>
+    <div class="bg-item bg-fish f2 rev">🐟</div>
+    <div class="bg-item bg-fish f3">🐡</div>
+    <div class="bg-item bg-fish f4 rev">🐠</div>
+    <div class="bg-item bg-seaweed sw1">🌿</div>
+    <div class="bg-item bg-seaweed sw2">🌿</div>
+    <div class="bg-item bg-seaweed sw3">🌿</div>
+  </div>
+
+  <!-- shared by Ocean + Sponge Pop -->
+  <div class="bg-parallax bubble-layer">
+    <div class="bg-item bg-bubble b1"></div>
+    <div class="bg-item bg-bubble b2"></div>
+    <div class="bg-item bg-bubble b3"></div>
+    <div class="bg-item bg-bubble b4"></div>
+    <div class="bg-item bg-bubble b5"></div>
+    <div class="bg-item bg-bubble b6"></div>
+  </div>
+
+  <!-- SPONGE POP WORLD -->
+  <div class="bg-parallax sponge-layer">
+    <div class="bg-item bg-sponge sp1">🧽</div>
+    <div class="bg-item bg-sponge sp2">🧽</div>
+    <div class="bg-item bg-sponge sp3">🫧</div>
+    <div class="bg-item bg-coral c1">🪸</div>
+    <div class="bg-item bg-coral c2">🪸</div>
+  </div>
+
+  <!-- SHORE -->
+  <div class="bg-item bg-sun-wrap"><div class="bg-sun"></div></div>
+  <div class="bg-item bg-wave"></div>
+  <div class="bg-item bg-wave w2"></div>
+  <div class="bg-item bg-gull g1">🕊️</div>
+  <div class="bg-item bg-gull g2">🕊️</div>
+
+  <!-- METEOR SKY -->
+  <div class="bg-parallax meteor-layer">
+    <div class="bg-item bg-meteor m1"></div>
+    <div class="bg-item bg-meteor m2"></div>
+    <div class="bg-item bg-meteor m3"></div>
+  </div>
+
+  <!-- FIREFLY GROVE -->
+  <div class="bg-parallax firefly-layer">
+    <div class="bg-item bg-firefly fl1"></div>
+    <div class="bg-item bg-firefly fl2"></div>
+    <div class="bg-item bg-firefly fl3"></div>
+    <div class="bg-item bg-firefly fl4"></div>
+    <div class="bg-item bg-firefly fl5"></div>
+    <div class="bg-item bg-firefly fl6"></div>
+  </div>
+
+  <!-- DRAGON REALM (original fantasy scene — no licensed characters) -->
+  <div class="bg-parallax dragon-layer">
+    <div class="bg-item bg-orb o1"></div>
+    <div class="bg-item bg-orb o2"></div>
+    <div class="bg-item bg-orb o3"></div>
+    <div class="bg-item bg-orb o4"></div>
+    <div class="bg-item bg-orb o5"></div>
+    <div class="bg-item bg-dragon">🐉</div>
+  </div>
+
+  <!-- PIRATE SEAS (original high-seas adventure scene) -->
+  <div class="bg-parallax pirate-layer">
+    <div class="bg-item bg-ship">⛵</div>
+    <div class="bg-item bg-treasure t1">💰</div>
+    <div class="bg-item bg-treasure t2">🗺️</div>
+  </div>
+
+  <!-- MYSTERY NOIR (original detective scene) -->
+  <div class="bg-item bg-fog fg1"></div>
+  <div class="bg-item bg-fog fg2"></div>
+  <div class="bg-item bg-footprints">👣👣👣👣</div>
+  <div class="bg-item bg-magnifier">🔍</div>
+
+  <!-- MECHA ARENA (original mecha/battle scene) -->
+  <div class="bg-item bg-grid"></div>
+  <div class="bg-item bg-shield"></div>
+  <div class="bg-item bg-spark sk1"></div>
+  <div class="bg-item bg-spark sk2"></div>
+  <div class="bg-item bg-spark sk3"></div>
+</div>
 
 <div class="page-wrap">
 
-<div class="game-shell" id="gameShell" data-mood="night">
+<div class="game-shell" id="gameShell" data-mood="ocean">
 
   <!-- =========================================================
        TOP BAR: brand + score/lives HUD (mood/language/pause/
@@ -654,27 +1397,33 @@
 <aside class="side-controls" id="sideControls">
   <div class="brand"><span class="basket-icon">🧺</span><span data-i18n="brand"></span></div>
 
-  <div class="ctrl-group">
+  <div class="ctrl-group player-group">
     <p class="ctrl-label" data-i18n="playerLabel"></p>
     <p id="playerNameDisplay">—</p>
     <button class="change-link" id="changeNameBtn" data-i18n="changeName"></button>
   </div>
 
-  <div class="ctrl-group">
+  <div class="ctrl-group mood-group">
     <p class="ctrl-label" data-i18n="moodLabel"></p>
     <div class="mood-dots" role="group" aria-label="Mood">
-      <button class="mood-dot active" data-mood="night" title="Night" aria-label="Night mood"></button>
-      <button class="mood-dot" data-mood="day" title="Day" aria-label="Day mood"></button>
-      <button class="mood-dot" data-mood="sunset" title="Sunset" aria-label="Sunset mood"></button>
+      <button class="mood-dot active" data-mood="ocean" title="Ocean" aria-label="Ocean mood"></button>
+      <button class="mood-dot" data-mood="sponge" title="Sponge Pop" aria-label="Sponge Pop mood"></button>
+      <button class="mood-dot" data-mood="shore" title="Shore" aria-label="Shore mood"></button>
+      <button class="mood-dot" data-mood="meteor" title="Meteor Sky" aria-label="Meteor Sky mood"></button>
+      <button class="mood-dot" data-mood="firefly" title="Firefly Grove" aria-label="Firefly Grove mood"></button>
+      <button class="mood-dot" data-mood="dragon" title="Dragon Realm" aria-label="Dragon Realm mood"></button>
+      <button class="mood-dot" data-mood="pirate" title="Pirate Seas" aria-label="Pirate Seas mood"></button>
+      <button class="mood-dot" data-mood="mystery" title="Mystery Noir" aria-label="Mystery Noir mood"></button>
+      <button class="mood-dot" data-mood="mecha" title="Mecha Arena" aria-label="Mecha Arena mood"></button>
     </div>
   </div>
 
-  <div class="ctrl-group">
+  <div class="ctrl-group lang-group">
     <p class="ctrl-label" data-i18n="langLabel"></p>
     <button class="lang-btn" id="langBtn">العربية</button>
   </div>
 
-  <div class="ctrl-group">
+  <div class="ctrl-group actions-group">
     <p class="ctrl-label" data-i18n="gameControlsLabel"></p>
     <div class="ctrl-row">
       <button class="ctrl-btn" id="pauseBtn" data-i18n="pause" disabled></button>
@@ -683,13 +1432,14 @@
     <p class="ctrl-hint" data-i18n="pauseHint"></p>
   </div>
 
-  <div class="ctrl-group">
-    <p class="ctrl-label" data-i18n="scoresLabel"></p>
+  <details class="ctrl-group scores-group" open>
+    <summary class="ctrl-label" data-i18n="scoresLabel"></summary>
     <ol class="scores-list" id="scoresList"></ol>
-  </div>
+  </details>
 
   <p class="side-credit" data-i18n="credit"></p>
 </aside>
+
 
 </div>
 
@@ -857,6 +1607,98 @@
     moodDots.forEach(btn => btn.classList.toggle('active', btn.dataset.mood === mood));
   }
   moodDots.forEach(btn => btn.addEventListener('click', () => applyMood(btn.dataset.mood)));
+
+  /* ---------------------------------------------------------------
+     3b. LIVE BACKGROUND INTERACTIVITY
+     - Pointer position is smoothed (lerp) every frame for a fluid,
+       non-jumpy parallax feel across every theme's scenery.
+     - A click/tap on empty background (not on the game or side
+       panel) spawns a small themed burst effect at that point.
+     --------------------------------------------------------------- */
+  const bgDecor = document.getElementById('bgDecor');
+  let pointerTX = 50, pointerTY = 50, pointerCX = 50, pointerCY = 50;
+  let pointerActive = false;
+
+  function setPointerTarget(clientX, clientY){
+    pointerTX = (clientX / window.innerWidth) * 100;
+    pointerTY = (clientY / window.innerHeight) * 100;
+    pointerActive = true;
+  }
+  window.addEventListener('pointermove', (e) => setPointerTarget(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches && e.touches[0]) setPointerTarget(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  function parallaxLoop(){
+    if (pointerActive){
+      pointerCX += (pointerTX - pointerCX) * 0.08;
+      pointerCY += (pointerTY - pointerCY) * 0.08;
+      document.documentElement.style.setProperty('--px', pointerCX.toFixed(2) + '%');
+      document.documentElement.style.setProperty('--py', pointerCY.toFixed(2) + '%');
+    }
+    requestAnimationFrame(parallaxLoop);
+  }
+  requestAnimationFrame(parallaxLoop);
+
+  function spawnBackgroundEffect(clientX, clientY){
+    const mood = document.body.getAttribute('data-mood');
+    const fx = document.createElement('div');
+    fx.className = 'bg-fx';
+    fx.style.left = clientX + 'px';
+    fx.style.top = clientY + 'px';
+
+    if (mood === 'ocean' || mood === 'shore'){
+      fx.classList.add('bg-fx-ripple');
+    } else if (mood === 'sponge'){
+      fx.classList.add('bg-fx-pop');
+      fx.textContent = '🫧';
+    } else if (mood === 'meteor'){
+      fx.classList.add('bg-fx-spark');
+      for (let i = 0; i < 6; i++){
+        const p = document.createElement('span');
+        p.style.setProperty('--ang', (i * 60) + 'deg');
+        fx.appendChild(p);
+      }
+    } else if (mood === 'firefly'){
+      fx.classList.add('bg-fx-glowburst');
+      for (let i = 0; i < 6; i++){
+        const p = document.createElement('span');
+        p.style.setProperty('--ang', (i * 60 + 30) + 'deg');
+        fx.appendChild(p);
+      }
+    } else if (mood === 'dragon'){
+      fx.classList.add('bg-fx-spark', 'gold');
+      for (let i = 0; i < 8; i++){
+        const p = document.createElement('span');
+        p.style.setProperty('--ang', (i * 45) + 'deg');
+        fx.appendChild(p);
+      }
+    } else if (mood === 'pirate'){
+      fx.classList.add('bg-fx-ripple');
+    } else if (mood === 'mystery'){
+      fx.classList.add('bg-fx-pop');
+      fx.textContent = '✨';
+    } else if (mood === 'mecha'){
+      fx.classList.add('bg-fx-spark', 'cyan');
+      for (let i = 0; i < 6; i++){
+        const p = document.createElement('span');
+        p.style.setProperty('--ang', (i * 60) + 'deg');
+        fx.appendChild(p);
+      }
+    } else {
+      return;
+    }
+
+    bgDecor.appendChild(fx);
+    setTimeout(() => fx.remove(), 1200);
+  }
+
+  window.addEventListener('pointerdown', (e) => {
+    // Don't hijack clicks meant for the game or the control panel —
+    // only the visible empty background reacts to taps.
+    if (e.target.closest('.page-wrap')) return;
+    spawnBackgroundEffect(e.clientX, e.clientY);
+  });
 
   /* ---------------------------------------------------------------
      4. OBJECT TYPES — weighted random selection
@@ -1307,7 +2149,7 @@
   highScore = loadScores().reduce((max, s) => Math.max(max, s.score), 0);
 
   applyLanguage('en');
-  applyMood('night');
+  applyMood('ocean');
   initPlayer();
   renderScores();
   spawnFireflies();
