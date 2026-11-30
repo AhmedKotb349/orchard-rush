@@ -39,7 +39,7 @@ orchard-rush/
 No build tools required — just open the file:
 
 ```bash
-git clone https://github.com/<your-username>/orchard-rush.git
+git clone https://github.com/AhmedKotb349/orchard-rush.git
 cd orchard-rush
 open index.html   # or double-click it, or serve it with any static server
 ```
@@ -49,15 +49,6 @@ Optional local server (useful for consistent relative-path/font loading):
 ```bash
 npx serve .
 ```
-
-## ☁️ Deploying to Vercel
-
-1. Push this repo to GitHub.
-2. On [vercel.com](https://vercel.com), choose **Add New Project** → **Import Git Repository** → select `orchard-rush`.
-3. Framework preset: **Other** (static HTML, no build command, root output directory).
-4. Click **Deploy**.
-
-Every push to `main` will auto-redeploy.
 
 ## 🛠️ Tech stack
 
